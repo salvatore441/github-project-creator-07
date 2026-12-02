@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -18,12 +18,9 @@ import {
   X,
 } from "lucide-react";
 import {
-  ADDONS,
-  CATEGORIES,
+  loadMenu,
   MIN_ORDER_VALUE,
-  PRODUCTS,
   type Addon,
-  type CategoryFilter,
   type Product,
 } from "@/data/menu";
 
@@ -54,7 +51,7 @@ const money = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const whatsapp = "5511974236649";
 
-function buildCartItemId(productId: number, addons: Addon[]) {
+function buildCartItemId(productId: string, addons: Addon[]) {
   const addonIds = addons
     .map((a) => a.id)
     .sort((a, b) => a - b)
@@ -67,24 +64,48 @@ function getUnitPrice(item: { product: Product; addons: Addon[] }) {
 }
 
 function HomePage() {
-  const [category, setCategory] = useState<CategoryFilter>("Todos");
+  const [category, setCategory] = useState("Todos");
   const [search, setSearch] = useState("");
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [menuLoading, setMenuLoading] = useState(true);
+  const [menuError, setMenuError] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [notes, setNotes] = useState("");
   const [customizingProduct, setCustomizingProduct] = useState<Product | null>(null);
   const [selectedAddons, setSelectedAddons] = useState<Addon[]>([]);
+  const [customizationError, setCustomizationError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    loadMenu()
+      .then((menu) => {
+        if (!active) return;
+        setCategories(menu.categories);
+        setProducts(menu.products);
+        setMenuError("");
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        setMenuError(error instanceof Error ? error.message : "Erro ao carregar o cardápio.");
+      })
+      .finally(() => {
+        if (active) setMenuLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const visibleProducts = useMemo(() => {
     const term = search.trim().toLowerCase();
-    return PRODUCTS.filter((product) => {
+    return products.filter((product) => {
       const matchesCategory =
         category === "Todos"
           ? true
-          : category === "Destaques"
-            ? Boolean(product.featured)
-            : product.category === category;
+          : product.category === category;
       if (!matchesCategory) return false;
       if (!term) return true;
       return (
@@ -93,7 +114,7 @@ function HomePage() {
         product.category.toLowerCase().includes(term)
       );
     });
-  }, [category, search]);
+  }, [category, search, products]);
 
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
   const total = cart.reduce((sum, item) => sum + getUnitPrice(item) * item.quantity, 0);
@@ -115,21 +136,37 @@ function HomePage() {
   function openCustomizer(product: Product) {
     setCustomizingProduct(product);
     setSelectedAddons([]);
+    setCustomizationError("");
   }
 
-  function toggleAddon(addon: Addon) {
-    setSelectedAddons((current) =>
-      current.some((item) => item.id === addon.id)
-        ? current.filter((item) => item.id !== addon.id)
-        : [...current, addon],
-    );
+  function toggleAddon(addon: Addon, groupMax: number) {
+    setCustomizationError("");
+    setSelectedAddons((current) => {
+      const alreadySelected = current.some((item) => item.id === addon.id);
+      if (alreadySelected) return current.filter((item) => item.id !== addon.id);
+      const withoutGroup = current.filter((item) => item.groupId !== addon.groupId);
+      const groupSelections = current.filter((item) => item.groupId === addon.groupId);
+      if (groupSelections.length >= groupMax) {
+        return groupMax === 1 ? [...withoutGroup, addon] : current;
+      }
+      return [...current, addon];
+    });
   }
 
   function confirmCustomization() {
     if (!customizingProduct) return;
+    const missingGroup = customizingProduct.customizations.find((group) => {
+      const selectedCount = selectedAddons.filter((item) => item.groupId === group.id).length;
+      return selectedCount < group.min;
+    });
+    if (missingGroup) {
+      setCustomizationError(`Selecione pelo menos ${missingGroup.min} opção(ões) em "${missingGroup.name}".`);
+      return;
+    }
     addToCart(customizingProduct, selectedAddons);
     setCustomizingProduct(null);
     setSelectedAddons([]);
+    setCustomizationError("");
   }
 
   function changeQuantity(cartItemId: string, delta: number) {
@@ -148,7 +185,7 @@ function HomePage() {
         const unitPrice = getUnitPrice(item);
         const addonsText =
           item.addons.length > 0
-            ? `\n   Adicionais: ${item.addons.map((a) => `+ ${a.name} (${money(a.price)})`).join(", ")}`
+            ? `\n   Opções: ${item.addons.map((a) => `${a.groupName}: ${a.name}${a.price > 0 ? ` (${money(a.price)})` : ""}`).join("; ")}`
             : "";
         return `${item.quantity}x ${item.product.name} — ${money(unitPrice * item.quantity)}${addonsText}`;
       })
@@ -320,7 +357,7 @@ function HomePage() {
         </div>
 
         <div className="category-bar">
-          {CATEGORIES.map((item) => (
+          {["Todos", ...categories].map((item) => (
             <button
               key={item}
               onClick={() => setCategory(item)}
@@ -331,7 +368,14 @@ function HomePage() {
           ))}
         </div>
 
-        {visibleProducts.length === 0 ? (
+        {menuLoading ? (
+          <div className="menu-empty"><p>Carregando cardápio...</p></div>
+        ) : menuError ? (
+          <div className="menu-empty">
+            <p>{menuError}</p>
+            <button className="button button-primary" onClick={() => window.location.reload()}>TENTAR NOVAMENTE</button>
+          </div>
+        ) : visibleProducts.length === 0 ? (
           <div className="menu-empty">
             <p>Nenhum item encontrado para &ldquo;{search}&rdquo; nesta categoria.</p>
             <button
@@ -354,9 +398,10 @@ function HomePage() {
                   {product.tag && <span className="product-tag">{product.tag}</span>}
                   <button
                     className="quick-add"
-                    onClick={() => addToCart(product)}
+                    onClick={() => product.customizations.length > 0 ? openCustomizer(product) : addToCart(product)}
                     aria-label={`Adicionar ${product.name}`}
-                    title="Adicionar rápido"
+                    title={product.customizations.length > 0 ? "Personalizar" : "Adicionar rápido"}
+                    disabled={!product.available}
                   >
                     <Plus size={20} />
                   </button>
@@ -369,14 +414,15 @@ function HomePage() {
                   </div>
                   <p>{product.description}</p>
                   <div className="product-actions">
-                    <button className="add-link" onClick={() => addToCart(product)}>
-                      ADICIONAR <Plus size={14} />
+                    <button className="add-link" onClick={() => product.customizations.length > 0 ? openCustomizer(product) : addToCart(product)} disabled={!product.available}>
+                      {product.available ? <>ADICIONAR <Plus size={14} /></> : "INDISPONÍVEL"}
                     </button>
-                    {product.allowAddons && (
+                    {product.customizations.length > 0 && product.available && (
                       <button className="customize-link" onClick={() => openCustomizer(product)}>
-                        <SlidersHorizontal size={13} /> + ADICIONAIS
+                        <SlidersHorizontal size={13} /> PERSONALIZAR
                       </button>
                     )}
+                    {!product.available && <span className="customize-link">INDISPONÍVEL</span>}
                   </div>
                 </div>
               </article>
@@ -521,27 +567,35 @@ function HomePage() {
                 <X />
               </button>
             </div>
-            <div className="addon-list-title">
-              <strong>ADICIONAIS DISPONÍVEIS</strong>
-              <span>{selectedAddons.length} selecionado(s)</span>
-            </div>
-            <div className="addon-grid">
-              {ADDONS.map((addon) => {
-                const active = selectedAddons.some((item) => item.id === addon.id);
-                return (
-                  <button
-                    key={addon.id}
-                    type="button"
-                    className={active ? "addon-option active" : "addon-option"}
-                    onClick={() => toggleAddon(addon)}
-                  >
-                    <span className="addon-check">{active && <Check size={12} />}</span>
-                    <span className="addon-name">+ {addon.name}</span>
-                    <strong>{money(addon.price)}</strong>
-                  </button>
-                );
-              })}
-            </div>
+            {customizingProduct.customizations.map((group) => (
+              <section className="addon-group" key={group.id}>
+                <div className="addon-list-title">
+                  <strong>{group.name.toUpperCase()}</strong>
+                  <span>
+                    {selectedAddons.filter((item) => item.groupId === group.id).length} selecionada(s)
+                    {group.min > 0 ? ` • obrigatório` : ""}
+                  </span>
+                </div>
+                <div className="addon-grid">
+                  {group.options.filter((option) => option.available).map((option) => {
+                    const active = selectedAddons.some((item) => item.id === option.id);
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        className={active ? "addon-option active" : "addon-option"}
+                        onClick={() => toggleAddon(option, group.max)}
+                      >
+                        <span className="addon-check">{active && <Check size={12} />}</span>
+                        <span className="addon-name">{option.name}</span>
+                        <strong>{option.price > 0 ? money(option.price) : "Incluso"}</strong>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+            {customizationError && <p className="min-order-warning">{customizationError}</p>}
             <div className="addon-modal-footer">
               <div>
                 <span>Total do item</span>
@@ -597,7 +651,7 @@ function HomePage() {
                         <span>{money(getUnitPrice(item))}</span>
                         {item.addons.length > 0 && (
                           <div className="cart-item-addons">
-                            {item.addons.map((addon) => `+ ${addon.name}`).join(" • ")}
+                            {item.addons.map((addon) => `${addon.groupName}: ${addon.name}`).join(" • ")}
                           </div>
                         )}
                         <div className="quantity">
