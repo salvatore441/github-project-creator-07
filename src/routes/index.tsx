@@ -226,9 +226,41 @@ function HomePage() {
 
   function sendOrder() {
     setCheckoutError("");
+
+    if (cart.length === 0) {
+      setCheckoutError("Adicione pelo menos um item ao pedido antes de continuar.");
+      return;
+    }
+
+    if (belowMinOrder) {
+      setCheckoutError(
+        `O pedido mínimo é ${money(MIN_ORDER_VALUE)}. Adicione mais ${money(MIN_ORDER_VALUE - total)} para continuar.`,
+      );
+      return;
+    }
+
     if (!customerName.trim() || !customerPhone.trim()) {
       setCheckoutError("Informe seu nome e telefone para a equipe identificar seu pedido.");
       return;
+    }
+
+    const phoneDigits = customerPhone.replace(/\\D/g, "");
+    const validBrazilianPhone =
+      phoneDigits.length === 10 ||
+      phoneDigits.length === 11 ||
+      (phoneDigits.startsWith("55") && (phoneDigits.length === 12 || phoneDigits.length === 13));
+
+    if (!validBrazilianPhone) {
+      setCheckoutError("Informe um telefone válido com DDD, por exemplo (11) 99999-9999.");
+      return;
+    }
+
+    if (paymentMethod === "Dinheiro" && changeFor.trim()) {
+      const changeAmount = Number(changeFor.trim().replace(/\\./g, "").replace(",", "."));
+      if (!Number.isFinite(changeAmount) || changeAmount < total) {
+        setCheckoutError("O valor informado para troco precisa ser válido e igual ou maior que o total do pedido.");
+        return;
+      }
     }
     if (fulfillment === "delivery" && (!deliveryAddress.trim() || !deliveryNumber.trim() || !deliveryNeighborhood.trim())) {
       setCheckoutError("Para entrega, informe endereço, número e bairro.");
