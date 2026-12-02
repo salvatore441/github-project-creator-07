@@ -54,7 +54,7 @@ const whatsapp = "5511974236649";
 function buildCartItemId(productId: string, addons: Addon[]) {
   const addonIds = addons
     .map((a) => a.id)
-    .sort((a, b) => a - b)
+    .sort((a, b) => a.localeCompare(b))
     .join(",");
   return `${productId}:${addonIds}`;
 }
