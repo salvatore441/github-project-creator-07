@@ -1,0 +1,206 @@
+﻿item_id,nome,categoria_id,preco,descricao,imagem
+,Nota Fiscal Fácil,,,Gere notas fiscais de forma ágil e prática com taxa de adesão gratuita e desconto na mensalidade,
+,Mensalidade,,,Mensalidade,
+,Atendente Virtual WhatsApp,,,atendente virtual no whats,
+,Painel de Pedidos,,,painel de pedidos,
+,Cardapio Digital,,,cardapio digital,
+,Suporte Online,,,Superte Online,
+,Serviço de Instalação,,,Serviço de Instalação,
+,Promoção Compre Mais Ganhe Mais,,,"O modulo Promoção Compre Mais, Ganhe Mais trabalha com o conceito do aumento de consumo do cliente no establecimento. Sede brindes ao consumidor a medida que ele aumenta o consumo.",
+,Promoção Comente e Ganhe,,,O modulo Promoção Comente e Ganhe e uma ferramenta de engajamento de clientes que utiliza os conceitos de interação com conteudos da pagina (posts no Facebook) e cardapio digital de modo a alavancar as vendas.,
+,Atendente Virtual para o Facebook,,,atendente virtual do face,
+,Anota Nuvem,,,"Tenha seu robô sempre conectado, em qualquer dispositivo, para um atendimento mais rápido e eficiente",
+,Escuta AI,,,"Melhore seu atendimento com a interpretação de áudios, proporcionando respostas rápidas e aumentando a satisfação do cliente",
+64e7c40d7266e00019384e35,Dog soberano,64e7c40f7266e00019385bc7,23,"Pão de hot dog médio, 1 salsicha, ketchup, mostarda, bacon, purê de batata, batata palha, maionese especial, alface e tomate",exportacao_cardapio\imagens\dog-soberano.jpg
+64e7c40d7266e00019384e36,Dogão soberano,64e7c40f7266e00019385bc8,26,"Pão de hot dog grande, 2 salsichas, ketchup, mostarda, purê de batata, bacon, batata palha, maionese especial, alface e tomate",exportacao_cardapio\imagens\dogão-soberano.jpg
+64e7c40d7266e00019384e37,Super dogão soberano,64e7c40f7266e00019385bc9,28,"Pão de hot dog grande, 3 salsichas, ketchup, mostarda, bacon, purê de batata, batata palha, maionese especial, alface e tomate",exportacao_cardapio\imagens\super-dogão-soberano.jpg
+64e7c40d7266e00019384e38,Dog kafta soberano,64e7c40f7266e00019385bca,25,"Pao de hot dog medio, kafta recheada com queijo, ketchup, mostarda, purê de batata, bacon, batata palha, maionese especial, alface e tomate",exportacao_cardapio\imagens\dog-kafta-soberano.jpg
+64e7c40d7266e00019384e39,Dogão kafta soberano,64e7c40f7266e00019385bcb,30,"Pão de hot dog grande, kafta recheada com queijo , ketchup, mostarda, purê de batata, bacon, batata palha, maionese especial, alface e tomate",exportacao_cardapio\imagens\dogão-kafta-soberano.jpg
+64e7c40d7266e00019384e3a,Super dogão kafta soberano,64e7c40f7266e00019385bcc,33,"Pão de hot dog grande, kafta recheada com queijo, ketchup, mostarda, bacon, purê de batata, batata palha, maionese especial, alface e tomate",exportacao_cardapio\imagens\super-dogão-kafta-soberano.jpg
+64e7c40d7266e00019384e3c,Porçao Cebola empanada soberano,64e7c40f7266e00019385bce,39,"Media 500g, mais maionese especial",exportacao_cardapio\imagens\porçao-cebola-empanada-soberano.webp
+64e7c40d7266e00019384e3b,Porçao batata frita completa soberano,64e7c40f7266e00019385bcd,39,"Batata 500g, bacon, Catupiry e chedder",exportacao_cardapio\imagens\porçao-batata-frita-completa-soberano.jpg
+659f62d6768719001c1204c9,Porcao de batata frita simples soberano,659f62d6768719001c1204d2,34,so com sal,exportacao_cardapio\imagens\porcao-de-batata-frita-simples-soberano.jpg
+64e7c40d7266e00019384e3d,X Burguer soberano,64e7c40f7266e00019385bcf,24,"Pão , hambúrguer artesanal , queijo, maionese especial",exportacao_cardapio\imagens\x-burguer-soberano.jpg
+64e7c40d7266e00019384e3e,X Salada soberano,64e7c40f7266e00019385bd0,28,"Pão , hambúrguer artesanal , queijo maionese especial, alface e tomate ",exportacao_cardapio\imagens\x-salada-soberano.webp
+64e7c40d7266e00019384e3f,X Salada cremoso soberano,64e7c40f7266e00019385bd1,30,"Pão , hambúrguer artesanal, purê de batata, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-salada-cremoso-soberano.jpg
+64e7c40d7266e00019384e40,X Salada crocante soberano,64e7c40f7266e00019385bd2,30,"Pão , hambúrguer artesanal, queijo, batata palha, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-salada-crocante-soberano.jpg
+64e7c40d7266e00019384e41,X Bacon soberano,64e7c40f7266e00019385bd3,31,"Pão , hambúrguer artesanal, queijo, maionese especial, bacon , alface e tomate",exportacao_cardapio\imagens\x-bacon-soberano.jpg
+64e7c40d7266e00019384e42,X Bacon cremoso soberano,64e7c40f7266e00019385bd4,34,"Pão , hambúrguer artesanal, queijo, purê de batata, maionese especial, bacon, alface e tomate",exportacao_cardapio\imagens\x-bacon-cremoso-soberano.jpg
+64e7c40d7266e00019384e43,X Bacon crocante soberano,64e7c40f7266e00019385bd5,34,"Pão , hambúrguer artesanal, queijo, batata palha, maionese especial, bacon,alface e tomate",exportacao_cardapio\imagens\x-bacon-crocante-soberano.webp
+64e7c40d7266e00019384e44,X Catupiry soberano,64e7c40f7266e00019385bd6,30,"Pão ,hambúrguer artesanal, Catupiry, queijo, maionese especial,alface e tomate",exportacao_cardapio\imagens\x-catupiry-soberano.jpg
+64e7c40d7266e00019384e45,X Catupiry cremoso soberano,64e7c40f7266e00019385bd7,34,"Pão , hambúrguer artesanal, Catupiry, purê de batata, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-catupiry-cremoso-soberano.jpg
+64e7c40d7266e00019384e46,X Catupiry crocante soberano,64e7c40f7266e00019385bd8,34,"Pão,hambúrguer artesanal,Catupiry,batata palha,queijo,maionese especial,alface e tomate",exportacao_cardapio\imagens\x-catupiry-crocante-soberano.jpg
+64e7c40d7266e00019384e47,X Catupiry bacon soberano,64e7c40f7266e00019385bd9,34,"Pão ,hambúrguer artesanal,Catupiry,bacon,queijo,maionese especial,alface e tomate",exportacao_cardapio\imagens\x-catupiry-bacon-soberano.jpg
+64e7c40d7266e00019384e48,X Catupiry bacon cremoso soberano,64e7c40f7266e00019385bda,36,"Pão , hambúrguer artesanal, Catupiry, bacon, purê de batata, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-catupiry-bacon-cremoso-soberano.jpg
+64e7c40d7266e00019384e49,X Catupiry bacon crocante soberano,64e7c40f7266e00019385bdb,36,"Pão ,hambúrguer artesanal, Catupiry, bacon, batata palha, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-catupiry-bacon-crocante-soberano.jpg
+64e7c40d7266e00019384e4a,X Cheddar soberano,64e7c40f7266e00019385bdc,30,"Pão , hambúrguer artesanal, cheddar, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cheddar-soberano.jpg
+64e7c40d7266e00019384e4b,X Cheddar bacon soberano,64e7c40f7266e00019385bdd,34,"Pão , hambúrguer artesanal, cheddar, bacon, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cheddar-bacon-soberano.jpg
+64e7c40d7266e00019384e4c,X Cheddar bacon cremoso soberano,64e7c40f7266e00019385bde,36,"Pão  , hambúrguer artesanal, cheddar, bacon, purê de batata, maionese especial, queijo, alface e tomate",exportacao_cardapio\imagens\x-cheddar-bacon-cremoso-soberano.jpg
+64e7c40d7266e00019384e4d,X Cheddar bacon crocante soberano,64e7c40f7266e00019385bdf,36,"Pão , hambúrguer artesanal, cheddar, bacon, batata palha, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cheddar-bacon-crocante-soberano.jpg
+64e7c40d7266e00019384e4e,X Cream cheese soberano,64e7c40f7266e00019385be0,30,"Pão , hambúrguer artesanal, queijo, cream cheese, maionese especial, alface,tomate",exportacao_cardapio\imagens\x-cream-cheese-soberano.jpg
+64e7c40d7266e00019384e4f,X Cream cheese bacon soberano,64e7c40f7266e00019385be1,34,"Pão , hambúrguer artesanal,queijo,bacon,cream cheese, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cream-cheese-bacon-soberano.jpg
+64e7c40d7266e00019384e50,X Cream cheese bacon cremoso soberano,64e7c40f7266e00019385be2,36,"Pão , hambúrguer artesanal,queijo,bacon,purê de batata,cream cheese,maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cream-cheese-bacon-cremoso-soberano.jpg
+64e7c40d7266e00019384e51,X Cream cheese bacon crocante soberano,64e7c40f7266e00019385be3,36,"Pão , hambúrguer artesanal,cream cheese,queijo,bacon,batata palha,maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cream-cheese-bacon-crocante-soberano.jpg
+64e7c40d7266e00019384e53,X Cream cheese bacon egg soberano,64e7c40f7266e00019385be5,36,"Pão , hambúrguer artesanal,cream cheese, queijo, bacon, ovo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cream-cheese-bacon-egg-soberano.jpg
+64e7c40d7266e00019384e52,X Cream chese bacon egg cremoso soberano,64e7c40f7266e00019385be4,38,"Pão, hambúrguer artesanal, cream chese, bacon, ovo, purê de batata, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cream-chese-bacon-egg-cremoso-soberano.jpg
+64e7c40d7266e00019384e54,X Cream cheese bacon egg crocante soberano,64e7c40f7266e00019385be6,38,"Pão, hambúrguer artesanal, queijo, bacon, ovo, batata palha , cream cheese, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cream-cheese-bacon-egg-crocante-soberano.jpg
+64e7c40d7266e00019384e55,X Egg soberano,64e7c40f7266e00019385be7,30,"Pão, hambúrguer artesanal, queijo, maionese especial, ovo, alface e tomate",exportacao_cardapio\imagens\x-egg-soberano.jpg
+64e7c40d7266e00019384e56,X Egg cremoso soberano,64e7c40f7266e00019385be8,32,"Pão, hambúrguer artesanal, ovo, purê de batata, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-egg-cremoso-soberano.jpg
+65148af3577161001d84fe45,x Egg crocante soberano,65148af3577161001d84fe4e,32,"Pao ,hamburguer artesanal, ovo, queijo, batata palha, maionese caseira especial, alface e tomate",exportacao_cardapio\imagens\x-egg-crocante-soberano.jpg
+6514ef33352df9001c62f384,x Egg bacon soberano,6514ef33352df9001c62f38d,32,"Pao, hamburguer artesanal, ovo, bacon, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-egg-bacon-soberano.jpg
+64e7c40d7266e00019384e57,X Egg bacon cremoso soberano,64e7c40f7266e00019385be9,34,"Pão , hambúrguer artesanal ,ovo, bacon, purê de batata, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-egg-bacon-cremoso-soberano.jpg
+64e7c40d7266e00019384e58,X Egg bacon crocante soberano,64e7c40f7266e00019385bea,34,"Pão ,hamburguer artesanal, ovo, bacon, batata palha, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-egg-bacon-crocante-soberano.jpg
+64e7c40d7266e00019384e59,X Cebola caramelizada soberano,64e7c40f7266e00019385beb,30,"Pão, hambúrguer artesanal, cebola caramelizada, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cebola-caramelizada-soberano.jpg
+64e7c40d7266e00019384e5a,X Cebola caramelizada bacon soberano,64e7c40f7266e00019385bec,34,"Pão, hambúrguer artesanal, cebola caramelizada, bacon, queijo, Maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cebola-caramelizada-bacon-soberano.jpg
+64e7c40d7266e00019384e5b,X Cebola caramelizada cream cheese soberano,64e7c40f7266e00019385bed,34,"Pão, hamburguer artesanal, cebola caramelizada, cream cheese, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cebola-caramelizada-cream-cheese-soberano.jpg
+64e7c40d7266e00019384e5c,X Cebola caramelizada cream cheese Bacon soberano,64e7c40f7266e00019385bee,36,"Pão, hambúrguer artesanal, cebola caramelizada, cream cheese,bacon, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cebola-caramelizada-cream-cheese-bacon-soberano.jpg
+64e7c40d7266e00019384e5d,X Abacaxi caramelizado com pimenta soberano,64e7c40f7266e00019385bef,30,"Pão, hambúrguer artesanal abacaxi caramelizado com pimenta, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-abacaxi-caramelizado-com-pimenta-soberano.jpg
+64e7c40d7266e00019384e5f,X Abacaxi caramelizado com pimenta cream cheese soberano,64e7c40f7266e00019385bf1,34,"Pão, hambúrguer artesanal, abacaxi caramelizado com pimenta, cream cheese, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-abacaxi-caramelizado-com-pimenta-cream-cheese-soberano.jpg
+64e7c40d7266e00019384e5e,X Abacaxi caramelizado com pimenta bacon soberano,64e7c40f7266e00019385bf0,34,"Pão, hambúrguer artesanal, abacaxi caramelizado com pimenta, bacon, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-abacaxi-caramelizado-com-pimenta-bacon-soberano.jpg
+64e7c40d7266e00019384e60,X Abacaxi caramelizado com pimenta cream cheese bacon soberano,64e7c40f7266e00019385bf2,36,"Pão, hambúrguer artesanal, abacaxi caramelizado com pimenta, cream cheese, bacon, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-abacaxi-caramelizado-com-pimenta-cream-cheese-bacon-soberano.jpg
+64e7c40d7266e00019384e61,X Calabresa soberano,64e7c40f7266e00019385bf3,26,"Pão, calabresa, queijo, cebola roxa, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-calabresa-soberano.jpg
+64e7c40d7266e00019384e62,X Americano soberano,64e7c40f7266e00019385bf4,26,"Pão, presunto, queijo, 2 ovo, oregano, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-americano-soberano.jpg
+6840dbf9d7248142af83d713,x picles soberano ,6840dbf9d7248142af83d71f,32,"pao , hamburguer artesanal , queijo , picles , maionese especial , alface e tomate ",
+684b54f1c0a38158b35e91ae,x cebola crispe soberano ,684b54f1c0a38158b35e91ba,32,"pao , hamburguer artesanal , queijo , cebola crispe , maionese especial , alface e tomate ",exportacao_cardapio\imagens\x-cebola-crispe-soberano.jpg
+64e7c40d7266e00019384e63,X Frango soberano,64e7c40f7266e00019385bf5,28,"Pão , filé de frango grelhado, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-frango-soberano.jpg
+64e7c40d7266e00019384e64,X Frango bacon cremoso soberano,64e7c40f7266e00019385bf6,34,"Pão, filé de frango grelhado, queijo, purê de batata, maionese especial, bacon, alface e tomate",exportacao_cardapio\imagens\x-frango-bacon-cremoso-soberano.jpg
+64e7c40d7266e00019384e65,X Frango bacon crocante soberano,64e7c40f7266e00019385bf7,34,"Pão, filé de frango grelhado, batata palha, queijo, maionese especial, bacon, alface e tomate",exportacao_cardapio\imagens\x-frango-bacon-crocante-soberano.jpg
+64e7c40d7266e00019384e66,X Frango egg soberano,64e7c40f7266e00019385bf8,32,"Pão , filé de frango, queijo, maionese especial, ovo, alface e tomate",exportacao_cardapio\imagens\x-frango-egg-soberano.jpg
+64e7c40d7266e00019384e67,X Frango egg bacon soberano,64e7c40f7266e00019385bf9,34,"Pão , filé de frango grelhado, queijo, maionese especial, ovo, bacon, alface e tomate",exportacao_cardapio\imagens\x-frango-egg-bacon-soberano.jpg
+64e7c40d7266e00019384e68,X Cream cheese frango soberano,64e7c40f7266e00019385bfa,32,"Pão, filé de frango grelhado, queijo, cream cheese, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cream-cheese-frango-soberano.jpg
+65148d75feb39500277f2cec,x Cream chesse frango cremoso soberano,65148d75feb39500277f2cf5,34,"Pao, file de frango grelhado, cream chesse, pure de batata, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cream-chesse-frango-cremoso-soberano.jpg
+64e7c40d7266e00019384e6b,X Cream cheese frango crocante soberano,64e7c40f7266e00019385bfd,34,"Pão, filé de frango grelhado, queijo, batata palha, cream cheese, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cream-cheese-frango-crocante-soberano.jpg
+64e7c40d7266e00019384e6c,X Cream cheese frango bacon soberano,64e7c40f7266e00019385bfe,34,"Pão , filé de frango grelhado, queijo, bacon, cream cheese, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cream-cheese-frango-bacon-soberano.jpg
+64e7c40d7266e00019384e6e,X Cream cheese frango bacon cremoso soberano,64e7c40f7266e00019385c00,36,"Pão,  filé de frango grelhado, queijo, bacon, purê de batata, cream cheese, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cream-cheese-frango-bacon-cremoso-soberano.jpg
+64e7c40d7266e00019384e6a,X Cream cheese frango bacon crocante soberano,64e7c40f7266e00019385bfc,36,"Pão, filé de frango grelhado, queijo, bacon, batata palha, cream cheese, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cream-cheese-frango-bacon-crocante-soberano.jpg
+6515065d352df9001c632c0a,x Cream cheese frango bacon egg soberano,6515065d352df9001c632c13,36,"Pao, file de frango grelhado, cream cheese ,bacon, ovo, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cream-cheese-frango-bacon-egg-soberano.jpg
+64e7c40d7266e00019384e69,X Cream chese frango bacon egg cremoso soberano,64e7c40f7266e00019385bfb,38,"Pão , filé de frango grelhado, cream chese, bacon, ovo, purê de batata, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-cream-chese-frango-bacon-egg-cremoso-soberano.jpg
+64e7c40d7266e00019384e6d,X Cream cheese frango bacon egg crocante soberano,64e7c40f7266e00019385bff,38,"Pão, filé de frango grelhado, queijo, bacon, ovo, batata palha, cream cheese, maionese especial alface e tomate",exportacao_cardapio\imagens\x-cream-cheese-frango-bacon-egg-crocante-soberano.jpg
+64e7c40d7266e00019384e6f,Top soberano especial,64e7c40f7266e00019385c01,34,"Pão , hambúrguer artesanal ,queijo, baicon, cebola empanada, molho barbecue, maionese especial, alface e tomate",exportacao_cardapio\imagens\top-soberano-especial.jpg
+64e7c40d7266e00019384e70,Top soberano especial cremoso,64e7c40f7266e00019385c02,36,"Pão, hambúrguer artesanal, purê de batata, queijo, baicon, cebola empanada, molho barbecue, maionese especial, alface e tomate",exportacao_cardapio\imagens\top-soberano-especial-cremoso.jpg
+64e7c40d7266e00019384e71,Top soberano especial crocante,64e7c40f7266e00019385c03,36,"Pão, hambúrguer artesanal, queijo, baicon, cebola empanada, batata palha, molho barbecue, maionese especial, alface e tomate",exportacao_cardapio\imagens\top-soberano-especial-crocante.jpg
+64e7c40d7266e00019384e72,Super salada soberano,64e7c40f7266e00019385c04,31,"Pão, hambúrguer artesanal, queijo, maionese especial, alface, tomate, cebola roxa, pepino, repolho roxo e molho especial",exportacao_cardapio\imagens\super-salada-soberano.webp
+64e7c40d7266e00019384e73,Repolho soberano,64e7c40f7266e00019385c05,31,"Pão, hambúrguer artesanal, queijo, maionese especial, repolho roxo, cebola roxa, mostarda e batata palha",exportacao_cardapio\imagens\repolho-soberano.webp
+64e7c40d7266e00019384e74,X Tudo Soberano,64e7c40f7266e00019385c06,67,"Pão, hambúrguer artesanal,filé de frango, salsicha, queijo, baicon, presunto, ovo, purê de batata, batata palha, cebola empanada, molho barbecue, maionese especial, alface, tomate,repolho roxo, pepino, cebola roxa e molho especial",exportacao_cardapio\imagens\x-tudo-soberano.jpg
+64e7c40d7266e00019384e75,X Burguer duplo soberano,64e7c40f7266e00019385c07,34,"Pão , 2 hambúrgueres artesanais, queijo, maionese especial",exportacao_cardapio\imagens\x-burguer-duplo-soberano.webp
+64e7c40d7266e00019384e76,X Salada burguer duplo soberano,64e7c40f7266e00019385c08,36,"Pão, 2 hambúrgueres artesanal, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-salada-burguer-duplo-soberano.jpg
+64e7c40d7266e00019384e77,Top soberano burguer duplo especial,64e7c40f7266e00019385c09,42,"Pão, 2 hambúrgueres artesanal, queijo, bacon, cebola empanada, molho barbecue, maionese especial, alface e tomate",exportacao_cardapio\imagens\top-soberano-burguer-duplo-especial.jpg
+64e7c40d7266e00019384e78,Top soberano burguer duplo especial cremoso,64e7c40f7266e00019385c0a,44,"Pão , 2 hambúrgueres artesanal, purê de batata, queijo, bacon , cebola empanada, molho barbecue, maionese especial, alface e",exportacao_cardapio\imagens\top-soberano-burguer-duplo-especial-cremoso.jpg
+64e7c40d7266e00019384e79,Top soberano burguer duplo especial crocante,64e7c40f7266e00019385c0b,44,"Pão, 2 hambúrgueres artesanal, batata palha, queijo, bacon , cebola empanada, molho barbecue, maionese especial, alface e tomate",exportacao_cardapio\imagens\top-soberano-burguer-duplo-especial-crocante.jpg
+64e7c40d7266e00019384e7a,X Bacon burguer duplo soberano,64e7c40f7266e00019385c0c,41,"Pão, 2 hambúrgueres artesanal, queijo duplo, bacon duplo, alface, tomate e maionese especial",exportacao_cardapio\imagens\x-bacon-burguer-duplo-soberano.jpg
+64e7c40d7266e00019384e7b,X Egg burguer duplo soberano,64e7c40f7266e00019385c0d,39,"Pão, 2 hambúrgueres artesanal, queijo, maionese especial, 2 ovos, alface e tomate",exportacao_cardapio\imagens\x-egg-burguer-duplo-soberano.jpg
+64e7c40d7266e00019384e7c,X Egg bacon burguer duplo soberano,64e7c40f7266e00019385c0e,45,"Pão, 2 hambúrgueres artesanal, queijo duplo, 2 ovos, alface, maionese especial, bacon duplo e tomate",exportacao_cardapio\imagens\x-egg-bacon-burguer-duplo-soberano.jpg
+64e7c40d7266e00019384e7d,X frango duplo soberano,64e7c40f7266e00019385c0f,38,"Pão, 2 filés de frango grelhados, queijo, maionese especial, alface e tomate",exportacao_cardapio\imagens\x-frango-duplo-soberano.jpg
+64e7c40d7266e00019384e7e,+ Bacon,64e7c40f7266e00019385c10,7,,exportacao_cardapio\imagens\+-bacon.webp
+64e7c40d7266e00019384e7f,+ Batata palha,64e7c40f7266e00019385c11,6,,exportacao_cardapio\imagens\+-batata-palha.webp
+64e7c40d7266e00019384e80,+ Catupiry,64e7c40f7266e00019385c12,7,,exportacao_cardapio\imagens\+-catupiry.webp
+64e7c40d7266e00019384e81,+ Cebola roxa,64e7c40f7266e00019385c13,6,,exportacao_cardapio\imagens\+-cebola-roxa.webp
+64e7c40d7266e00019384e82,+ Chedder,64e7c40f7266e00019385c14,7,,exportacao_cardapio\imagens\+-chedder.webp
+64e7c40d7266e00019384e83,+ Cream cheese,64e7c40f7266e00019385c15,7,,exportacao_cardapio\imagens\+-cream-cheese.webp
+64e7c40d7266e00019384e84,+ Maionese 100 ml,64e7c40f7266e00019385c16,6,,exportacao_cardapio\imagens\+-maionese-100-ml.webp
+64e7c40d7266e00019384e85,+ Molho barbecue,64e7c40f7266e00019385c17,6,,exportacao_cardapio\imagens\+-molho-barbecue.jpg
+64e7c40d7266e00019384e86,+ Onion rings,64e7c40f7266e00019385c18,6,,exportacao_cardapio\imagens\+-onion-rings.webp
+64e7c40d7266e00019384e87,+ Ovo,64e7c40f7266e00019385c19,6,,exportacao_cardapio\imagens\+-ovo.webp
+64e7c40d7266e00019384e88,+ Purê de batata,64e7c40f7266e00019385c1a,6,,exportacao_cardapio\imagens\+-purê-de-batata.webp
+64e7c40d7266e00019384e89,+ Queijo,64e7c40f7266e00019385c1b,7,,exportacao_cardapio\imagens\+-queijo.webp
+64e7c40d7266e00019384e8a,+ Abacaxi caramelizado com pimenta,64e7c40f7266e00019385c1c,7,,exportacao_cardapio\imagens\+-abacaxi-caramelizado-com-pimenta.jpg
+64e7c40d7266e00019384e8b,+ Cebola caramelizada,64e7c40f7266e00019385c1d,7,,exportacao_cardapio\imagens\+-cebola-caramelizada.jpg
+64e7c40d7266e00019384e8d,+ Molho tartaro,64e7c40f7266e00019385c1f,7,,exportacao_cardapio\imagens\+-molho-tartaro.webp
+64e7c40d7266e00019384e8e,+ Salsicha,64e7c40f7266e00019385c20,6,,exportacao_cardapio\imagens\+-salsicha.jpg
+6571323946d8f5001c3dca35,+ Hamburguer,6571323946d8f5001c3dca3e,12,,exportacao_cardapio\imagens\+-hamburguer.jpg
+6571327a46d8f5001c3dcc06,+ Presunto,6571327a46d8f5001c3dcc0f,6,,exportacao_cardapio\imagens\+-presunto.jpg
+6840dc8bf51b59bbd7ff04a9,+ picles ,6840dc8bf51b59bbd7ff04b5,7,,exportacao_cardapio\imagens\+-picles.jpg
+684b54251d7c83b9dbe92fcb,+ cebola crispe ,684b54251d7c83b9dbe92fd7,7,,exportacao_cardapio\imagens\+-cebola-crispe.jpg
+691ba2396a8f0f738fed1df9,+ tomate ,691ba2396a8f0f738fed1e04,6,,exportacao_cardapio\imagens\+-tomate.jpg
+6a46ea3b5c9350d462ca6353,+ frango ,6a46ea3b5c9350d462ca6360,12,,exportacao_cardapio\imagens\+-frango.jpg
+64e7c40d7266e00019384e8f,Pastel de carne,64e7c40f7266e00019385c21,22,,exportacao_cardapio\imagens\pastel-de-carne.jpg
+64e7c40d7266e00019384e90,Pastel carne c/queijo,64e7c40f7266e00019385c22,22,,exportacao_cardapio\imagens\pastel-carne-cqueijo.jpg
+64e7c40d7266e00019384e91,Pastel de queijo,64e7c40f7266e00019385c23,22,,exportacao_cardapio\imagens\pastel-de-queijo.jpg
+64e7c40d7266e00019384e92,Pastel de pizza,64e7c40f7266e00019385c24,22,"Queijo,tomate e orégano",exportacao_cardapio\imagens\pastel-de-pizza.jpg
+64e7c40d7266e00019384e93,Pastel de bauru,64e7c40f7266e00019385c25,22,"Queijo, presunto,tomate e orégano",exportacao_cardapio\imagens\pastel-de-bauru.jpg
+64e7c40d7266e00019384e94,Pastel de frango,64e7c40f7266e00019385c26,22,,exportacao_cardapio\imagens\pastel-de-frango.jpg
+64e7c40d7266e00019384e95,Pastel de frango c/Catupiry,64e7c40f7266e00019385c27,22,,exportacao_cardapio\imagens\pastel-de-frango-ccatupiry.jpg
+64e7c40d7266e00019384e96,Pastel de calabresa,64e7c40f7266e00019385c28,22,,exportacao_cardapio\imagens\pastel-de-calabresa.jpg
+64e7c40d7266e00019384e97,Pastel de calabresa c/queijo,64e7c40f7266e00019385c29,22,,exportacao_cardapio\imagens\pastel-de-calabresa-cqueijo.jpg
+64e7c40d7266e00019384e9b,Pastel especial,64e7c40f7266e00019385c2d,27,"Carne,queijo,presunto,ovo e azeitona",exportacao_cardapio\imagens\pastel-especial.jpg
+,salgados crocantes soberano ,,,,
+684b4fa41cd0dabbb64329e0,coxinha ,684b4fa41cd0dabbb64329ec,2,,exportacao_cardapio\imagens\coxinha.jpg
+684b4fda1f435a8c72480673,bolinho de queijo,684b4fda1f435a8c72480680,2,,
+684b500d392316c5ac3fcc16,bolinho de carne,684b500d392316c5ac3fcc24,2,,
+684b503bc0a38158b35d9916,bolinho de queijo com presunto,684b503bc0a38158b35d9922,2,,
+684b5070392316c5ac3fdc0c,bolinho de calabresa com queijo,684b5070392316c5ac3fdc1c,2,,
+684b57cad07da8171a7fe6e4,kibe,684b57cad07da8171a7fe6f0,2,,
+,Açai,,,,
+684b51471f435a8c72483ec0,açai 300 ml ,684b51481f435a8c72483ed0,20,acom : banana e leite condensado ,
+684b51a81f435a8c72485141,açai 500 ml ,684b51a81f435a8c7248514d,25,acom : banana e leite condensado ,
+684b51ef1cd0dabbb64395bb,+ leite em po,684b51ef1cd0dabbb64395c8,3,,
+684b5227c0a38158b35dfaa2,+ sucrilhos,684b5227c0a38158b35dfaae,3,,
+684b5257d07da8171a7ec998,+ morango,684b5257d07da8171a7ec9a4,3,,
+684b52b09af309d2328003e8,+ granola ,684b52b09af309d2328003f8,3,,
+684b52f8d07da8171a7eeab2,+ nutella,684b52f8d07da8171a7eeabe,5,,
+68509e64e37c377326c082e0,+ chocoboll ,68509e64e37c377326c082ee,4,,
+,Refrigerantes e Sucos ,,,,
+64e7c40d7266e00019384e9c,Coca cola 350ml,64e7c40f7266e00019385c2e,8,,exportacao_cardapio\imagens\coca-cola-350ml.webp
+64e7c40d7266e00019384e9d,Coca cola zero lata 350ml,64e7c40f7266e00019385c2f,8,,exportacao_cardapio\imagens\coca-cola-zero-lata-350ml.jpg
+64e7c40d7266e00019384e9e,Coca-Cola 600ml,64e7c40f7266e00019385c30,10,,exportacao_cardapio\imagens\coca-cola-600ml.webp
+685606164fe559270101f038,Coca Cola 600 ml sem açucar,685606164fe559270101f044,10,,exportacao_cardapio\imagens\coca-cola-600-ml-sem-açucar.jpg
+64e7c40d7266e00019384e9f,Coca-Cola 1lts,64e7c40f7266e00019385c35,12,,exportacao_cardapio\imagens\coca-cola-1lts.webp
+685604ee4fe559270101cde0,Coca Cola 1l sem açucar ,685604ee4fe559270101cdec,12,,exportacao_cardapio\imagens\coca-cola-1l-sem-açucar.jpg
+64e7c40d7266e00019384ea0,"Coca Cola Original 2,5l",64e7c40f7266e00019385c37,19.5,"Garrafa 2,5l","exportacao_cardapio\imagens\coca-cola-original-2,5l.webp"
+64e7c40d7266e00019384ea1,Guarana Antartica 350ml,64e7c40f7266e00019385c38,8,,exportacao_cardapio\imagens\guarana-antartica-350ml.webp
+64e7c40d7266e00019384ea2,Guarana Antartica  1l,64e7c40f7266e00019385c39,12,,exportacao_cardapio\imagens\guarana-antartica--1l.webp
+64e7c40d7266e00019384ea3,"Guarana Antartica 1,5l",64e7c40f7266e00019385c3a,13,,"exportacao_cardapio\imagens\guarana-antartica-1,5l.webp"
+64e7c40d7266e00019384ea4,Fanta Laranja 350ml,64e7c40f7266e00019385c3b,8,,exportacao_cardapio\imagens\fanta-laranja-350ml.webp
+64e7c40d7266e00019384ea5,"Fanta Laranja 1,5l",64e7c40f7266e00019385c3c,13,,"exportacao_cardapio\imagens\fanta-laranja-1,5l.webp"
+64e7c40d7266e00019384ea6,Fanta Laranja 2l,64e7c40f7266e00019385c3d,16,,exportacao_cardapio\imagens\fanta-laranja-2l.webp
+64e7c40d7266e00019384ea7,Fanta Uva 350ml,64e7c40f7266e00019385c3e,8,Lata 350ml,exportacao_cardapio\imagens\fanta-uva-350ml.webp
+64e7c40d7266e00019384ea8,Sprite 350ml,64e7c40f7266e00019385c3f,8,,exportacao_cardapio\imagens\sprite-350ml.webp
+64e7c40d7266e00019384ea9,Sprite 2l sprit,64e7c40f7266e00019385c40,16,,exportacao_cardapio\imagens\sprite-2l-sprit.webp
+64e7c40d7266e00019384eaa,"Pepsi 1,5l",64e7c40f7266e00019385c41,14,,"exportacao_cardapio\imagens\pepsi-1,5l.webp"
+64e7c40d7266e00019384eab,Pepsi 2l,64e7c40f7266e00019385c42,16,,exportacao_cardapio\imagens\pepsi-2l.webp
+64e7c40d7266e00019384eac,Sukita laranja 2l,64e7c40f7266e00019385c43,13,,exportacao_cardapio\imagens\sukita-laranja-2l.webp
+64e7c40d7266e00019384ead,Sukita uva 2l,64e7c40f7266e00019385c44,13,,exportacao_cardapio\imagens\sukita-uva-2l.webp
+64e7c40d7266e00019384eae,Kuat 2l,64e7c40f7266e00019385c45,15,,exportacao_cardapio\imagens\kuat-2l.webp
+64e7c40d7266e00019384eb1,Água Tônica Antarctica 350ml,64e7c40f7266e00019385c4a,6,Lata 350ml,exportacao_cardapio\imagens\água-tônica-antarctica-350ml.webp
+64e7c40d7266e00019384eb2,H2O 500ml,64e7c40f7266e00019385c4b,8,,exportacao_cardapio\imagens\h2o-500ml.webp
+64e7c40d7266e00019384eb3,H2O limoneto 500ml,64e7c40f7266e00019385c4c,8,,exportacao_cardapio\imagens\h2o-limoneto-500ml.webp
+64e7c40d7266e00019384eb0,Água Mineral com Gás Cristal Pet 510ml,64e7c40f7266e00019385c49,5,Garrafa 510ml,exportacao_cardapio\imagens\água-mineral-com-gás-cristal-pet-510ml.webp
+64e7c40d7266e00019384eaf,Água mineral 510ml,64e7c40f7266e00019385c47,5,,exportacao_cardapio\imagens\água-mineral-510ml.webp
+64e7c40d7266e00019384eb4,Suco de laranja natural soberano 500ml,64e7c40f7266e00019385c4d,10,,exportacao_cardapio\imagens\suco-de-laranja-natural-soberano-500ml.webp
+685601f4d8ed966f08f3fafd,Del Valle  Uva lata 290 ml ,685601f4d8ed966f08f3fb09,8,,exportacao_cardapio\imagens\del-valle--uva-lata-290-ml.jpg
+685602305c84a95501b8425e,Del Valle Pessego lata 290 ml ,685602315c84a95501b8426c,8,,
+685602900573f7e3dd35adc5,Del Valle Maracuja lata 290 ml ,685602900573f7e3dd35adde,8,,exportacao_cardapio\imagens\del-valle-maracuja-lata-290-ml.jpg
+685602c24fe5592701018281,Del Valle Goiaba lata 290 ml ,685602c24fe55927010182a8,8,,exportacao_cardapio\imagens\del-valle-goiaba-lata-290-ml.jpg
+685603335c84a95501b865dd,Del Valle Manga lata 290 ml ,685603335c84a95501b865e9,8,,exportacao_cardapio\imagens\del-valle-manga-lata-290-ml.jpg
+685606c75c84a95501b8e713,Del Valle Pessego 1l ,685606c75c84a95501b8e71f,13,,exportacao_cardapio\imagens\del-valle-pessego-1l.jpg
+685607a4e37c37732649da14,Del Valle Uva 1l ,685607a4e37c37732649da20,13,,exportacao_cardapio\imagens\del-valle-uva-1l.jpg
+685607eae37c37732649e24f,Del Valle Manga 1l ,685607eae37c37732649e25b,13,,exportacao_cardapio\imagens\del-valle-manga-1l.jpg
+685608475c84a95501b91784,Del Valle Laranja 1l ,685608485c84a95501b91790,13,,exportacao_cardapio\imagens\del-valle-laranja-1l.jpg
+685608a20573f7e3dd3659ea,Del Valle Goiaba 1l ,685608a20573f7e3dd3659f7,13,,exportacao_cardapio\imagens\del-valle-goiaba-1l.jpg
+685608dd4fe5592701023f66,Del Valle Maracuja 1l ,685608dd4fe5592701023f75,13,,exportacao_cardapio\imagens\del-valle-maracuja-1l.jpg
+,chocolates,,,,
+6855edbe5c84a95501b54b44,suflair 50g,6855edbe5c84a95501b54b51,7.5,,
+6855ee0ec91540450d1fa436,kitkat,6855ee0ec91540450d1fa442,4.5,,
+6870361d6a91eff36d3b1c78,Snickers,6870361d6a91eff36d3b1c84,6,,
+,balas e chicletes ,,,,
+6855ef5d4fe5592701fe8c05,trident menta ,6855ef5d4fe5592701fe8c12,4,,
+6855ef8b5c84a95501b59f1e,trident melancia,6855ef8b5c84a95501b59f2b,4,,
+6855f0040573f7e3dd32d252,Halls cereja,6855f0040573f7e3dd32d25e,3.5,,
+6855f10b2c3fc0b92e304439,Halls menta,6855f10b2c3fc0b92e304450,3.5,,
+6855f1322c3fc0b92e306fc1,Halls melancia,6855f1322c3fc0b92e306fe1,3.5,,
+,cervejas ,,,,
+6855fd980573f7e3dd34feb3,Budweiser 330 ml ,6855fd980573f7e3dd34febf,12,,exportacao_cardapio\imagens\budweiser-330-ml.jpg
+6855fcc3d8ed966f08f32b7c,Heineken 330 ml ,6855fcc3d8ed966f08f32b88,12,,exportacao_cardapio\imagens\heineken-330-ml.jpg
+6855fde0c91540450d222264,Corona extra 330 ml ,6855fde0c91540450d222270,12,,exportacao_cardapio\imagens\corona-extra-330-ml.jpg
+6855fee0e37c37732648b97c,Original lata 269 ml,6855fee0e37c37732648b988,5,,exportacao_cardapio\imagens\original-lata-269-ml.jpg
+6855fe7ad8ed966f08f381f6,Budweiser lata 269 ml ,6855fe7ad8ed966f08f38203,5,,exportacao_cardapio\imagens\budweiser-lata-269-ml.jpg
+6855fead4fe559270100e3bc,Heineken lata 269 ml,6855fead4fe559270100e3c8,6,,exportacao_cardapio\imagens\heineken-lata-269-ml.jpg
+,Energeticos ,,,,
+6855ffde9a62eb6040885315,RedBull Original lata 250 ml ,6855ffde9a62eb6040885321,12,,exportacao_cardapio\imagens\redbull-original-lata-250-ml.jpg
+685600070573f7e3dd355b62,RedBull Melancia lata 250 ml ,685600070573f7e3dd355b6e,12,,exportacao_cardapio\imagens\redbull-melancia-lata-250-ml.jpg
+685600520573f7e3dd3562ba,RedBull morango e pessego lata 250 ml,685600520573f7e3dd3562c6,12,,
+64e7c40d7266e00019384eb9,Com gás,64e7c40f7266e00019385c46,0,,
+64e7c40d7266e00019384eb5,Coca cola,64e7c40f7266e00019385c31,0,,
+64e7c40d7266e00019384eb6,Guaraná atárctica,64e7c40f7266e00019385c32,0,,
+64e7c40d7266e00019384eb7,Sprite,64e7c40f7266e00019385c33,0,,
+64e7c40d7266e00019384eb8,Fanta laranja,64e7c40f7266e00019385c34,0,,
