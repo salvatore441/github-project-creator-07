@@ -77,6 +77,19 @@ function HomePage() {
   const [customizingProduct, setCustomizingProduct] = useState<Product | null>(null);
   const [selectedAddons, setSelectedAddons] = useState<Addon[]>([]);
   const [customizationError, setCustomizationError] = useState("");
+  const [comboMainId, setComboMainId] = useState("");
+  const [comboSideId, setComboSideId] = useState("");
+  const [comboDrinkId, setComboDrinkId] = useState("");
+  const [fulfillment, setFulfillment] = useState<"delivery" | "pickup">("delivery");
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [deliveryNumber, setDeliveryNumber] = useState("");
+  const [deliveryNeighborhood, setDeliveryNeighborhood] = useState("");
+  const [deliveryComplement, setDeliveryComplement] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<"Pix" | "Dinheiro" | "Cartão">("Pix");
+  const [changeFor, setChangeFor] = useState("");
+  const [checkoutError, setCheckoutError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -119,8 +132,23 @@ function HomePage() {
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
   const total = cart.reduce((sum, item) => sum + getUnitPrice(item) * item.quantity, 0);
   const belowMinOrder = total < MIN_ORDER_VALUE;
+  const availableProducts = products.filter((product) => product.available);
+  const comboMains = availableProducts.filter((product) =>
+    /soberano burguer|soberano frango|soberano especiais|burguer\/ frango duplos|hot dogs e porções/i.test(product.category),
+  ).filter((product) => !/porção|porçao|batata|cebola empanada/i.test(product.name));
+  const comboSides = availableProducts.filter((product) => /porção|porçao|batata frita|cebola empanada/i.test(product.name));
+  const comboDrinks = availableProducts.filter((product) => /refrigerantes e sucos/i.test(product.category));
+  const featuredProducts = availableProducts.filter((product) => /soberano especiais/i.test(product.category)).slice(0, 4);
+  const selectedComboProducts = [
+    comboMains.find((product) => product.id === comboMainId),
+    comboSides.find((product) => product.id === comboSideId),
+    comboDrinks.find((product) => product.id === comboDrinkId),
+  ].filter((product): product is Product => Boolean(product));
+  const comboTotal = selectedComboProducts.reduce((sum, product) => sum + product.price, 0);
+  const heroProduct = products.find((product) => /top soberano especial$/i.test(product.name)) ?? featuredProducts[0];
 
   function addToCart(product: Product, addons: Addon[] = []) {
+    if (!product.available) return;
     const cartItemId = buildCartItemId(product.id, addons);
     setCart((current) => {
       const found = current.find((item) => item.cartItemId === cartItemId);
@@ -131,6 +159,23 @@ function HomePage() {
       }
       return [...current, { cartItemId, product, addons: [...addons], quantity: 1 }];
     });
+    setCartOpen(true);
+  }
+
+  function addComboToCart() {
+    if (selectedComboProducts.length !== 3) return;
+    setCart((current) => {
+      let next = [...current];
+      for (const product of selectedComboProducts) {
+        const cartItemId = buildCartItemId(product.id, []);
+        const found = next.find((item) => item.cartItemId === cartItemId);
+        next = found
+          ? next.map((item) => item.cartItemId === cartItemId ? { ...item, quantity: item.quantity + 1 } : item)
+          : [...next, { cartItemId, product, addons: [], quantity: 1 }];
+      }
+      return next;
+    });
+    setCartOpen(true);
   }
 
   function openCustomizer(product: Product) {
@@ -180,6 +225,15 @@ function HomePage() {
   }
 
   function sendOrder() {
+    setCheckoutError("");
+    if (!customerName.trim() || !customerPhone.trim()) {
+      setCheckoutError("Informe seu nome e telefone para a equipe identificar seu pedido.");
+      return;
+    }
+    if (fulfillment === "delivery" && (!deliveryAddress.trim() || !deliveryNumber.trim() || !deliveryNeighborhood.trim())) {
+      setCheckoutError("Para entrega, informe endereço, número e bairro.");
+      return;
+    }
     const lines = cart
       .map((item) => {
         const unitPrice = getUnitPrice(item);
@@ -190,8 +244,14 @@ function HomePage() {
         return `${item.quantity}x ${item.product.name} — ${money(unitPrice * item.quantity)}${addonsText}`;
       })
       .join("\n");
+    const fulfillmentText = fulfillment === "delivery"
+      ? `Entrega: ${deliveryAddress}, ${deliveryNumber} — ${deliveryNeighborhood}${deliveryComplement.trim() ? ` — Complemento: ${deliveryComplement.trim()}` : ""}`
+      : "Retirada no estabelecimento";
+    const paymentText = paymentMethod === "Dinheiro" && changeFor.trim()
+      ? `Dinheiro (troco para R$ ${changeFor.trim()})`
+      : paymentMethod;
     const message = encodeURIComponent(
-      `Olá, Soberano! Quero fazer este pedido:\n\n${lines}\n\nTotal: ${money(total)}\nObservações: ${notes || "Nenhuma"}\n\nPor favor, confirme disponibilidade, entrega e valor final.`,
+      `Olá, Soberano! Quero solicitar este pedido:\n\nCliente: ${customerName.trim()}\nTelefone: ${customerPhone.trim()}\nModalidade: ${fulfillmentText}\nPagamento pretendido: ${paymentText}\n\nITENS:\n${lines}\n\nTotal calculado no site: ${money(total)}\nObservações: ${notes || "Nenhuma"}\n\nAguardo a confirmação da disponibilidade, taxa/tempo de entrega e valor final pela equipe. Ainda não considero o pedido confirmado.`,
     );
     window.open(`https://wa.me/${whatsapp}?text=${message}`, "_blank", "noopener,noreferrer");
   }
@@ -291,8 +351,8 @@ function HomePage() {
         </div>
         <div className="hero-visual">
           <img
-            src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=1400&q=90"
-            alt="Hambúrguer artesanal com queijo e salada"
+            src={heroProduct?.image ?? "/exportacao_cardapio/imagens/top-soberano-especial.jpg"}
+            alt={heroProduct?.name ?? "Top Soberano Especial"}
           />
           <div className="hero-stamp">
             <Crown size={22} />
@@ -312,6 +372,52 @@ function HomePage() {
         </div>
       </section>
 
+      <section className="featured-section section-wrap" aria-label="Destaques da casa">
+        <div className="section-heading">
+          <div><div className="eyebrow"><span /> OS FAVORITOS DA CASA</div><h2>DESTAQUES <em>SOBERANOS.</em></h2></div>
+          <p>Conheça alguns dos especiais da casa e escolha seu próximo favorito.</p>
+        </div>
+        <div className="featured-grid">
+          {featuredProducts.map((product) => (
+            <article className="featured-card" key={product.id}>
+              <img src={product.image} alt={product.name} loading="lazy" />
+              <div className="featured-card-copy">
+                <span>ESPECIAL DA CASA</span><h3>{product.name}</h3><strong>{money(product.price)}</strong>
+                <button type="button" onClick={() => product.customizations.length ? openCustomizer(product) : addToCart(product)}>ADICIONAR AO PEDIDO <Plus size={14} /></button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="combo-section section-wrap" id="monte-seu-combo">
+        <div className="section-heading">
+          <div><div className="eyebrow"><span /> DO SEU JEITO</div><h2>MONTE SEU <em>COMBO.</em></h2></div>
+          <p>Escolha um lanche, um acompanhamento e uma bebida. O site soma os preços individuais, sem desconto automático.</p>
+        </div>
+        <div className="combo-builder">
+          <label>1. Escolha seu lanche
+            <select value={comboMainId} onChange={(event) => setComboMainId(event.target.value)}>
+              <option value="">Selecione um lanche</option>
+              {comboMains.map((product) => <option key={product.id} value={product.id}>{product.name} — {money(product.price)}</option>)}
+            </select>
+          </label>
+          <label>2. Escolha um acompanhamento
+            <select value={comboSideId} onChange={(event) => setComboSideId(event.target.value)}>
+              <option value="">Selecione um acompanhamento</option>
+              {comboSides.map((product) => <option key={product.id} value={product.id}>{product.name} — {money(product.price)}</option>)}
+            </select>
+          </label>
+          <label>3. Escolha uma bebida
+            <select value={comboDrinkId} onChange={(event) => setComboDrinkId(event.target.value)}>
+              <option value="">Selecione uma bebida</option>
+              {comboDrinks.map((product) => <option key={product.id} value={product.id}>{product.name} — {money(product.price)}</option>)}
+            </select>
+          </label>
+          <div className="combo-summary"><div><span>{selectedComboProducts.length} de 3 itens escolhidos</span><strong>{money(comboTotal)}</strong></div>
+            <button type="button" className="button button-primary" disabled={selectedComboProducts.length !== 3} onClick={addComboToCart}>ADICIONAR COMBO AO PEDIDO <Plus size={16} /></button>
+          </div>
+        </div>
+      </section>
       <section className="menu-section section-wrap" id="cardapio">
         <div className="section-heading">
           <div>
@@ -397,6 +503,7 @@ function HomePage() {
                   <img src={product.image} alt={product.name} loading="lazy" />
                   {product.tag && <span className="product-tag">{product.tag}</span>}
                   <button
+                    type="button"
                     className="quick-add"
                     onClick={() => product.customizations.length > 0 ? openCustomizer(product) : addToCart(product)}
                     aria-label={`Adicionar ${product.name}`}
@@ -414,7 +521,7 @@ function HomePage() {
                   </div>
                   <p>{product.description}</p>
                   <div className="product-actions">
-                    <button className="add-link" onClick={() => product.customizations.length > 0 ? openCustomizer(product) : addToCart(product)} disabled={!product.available}>
+                    <button type="button" className="add-link" onClick={() => product.customizations.length > 0 ? openCustomizer(product) : addToCart(product)} disabled={!product.available}>
                       {product.available ? <>ADICIONAR <Plus size={14} /></> : "INDISPONÍVEL"}
                     </button>
                     {product.customizations.length > 0 && product.available && (
@@ -692,7 +799,28 @@ function HomePage() {
                   <span>Total do pedido</span>
                   <strong>{money(total)}</strong>
                 </div>
-                <button className="button button-primary checkout-button" onClick={sendOrder}>
+                <div className="checkout-fields">
+                  <h3>FINALIZAR PEDIDO</h3>
+                  <label>Seu nome<input value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder="Como podemos te chamar?" autoComplete="name" /></label>
+                  <label>Telefone / WhatsApp<input value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} placeholder="(11) 99999-9999" inputMode="tel" autoComplete="tel" /></label>
+                  <div className="checkout-choice"><span>Como deseja receber?</span><div>
+                    <button type="button" className={fulfillment === "delivery" ? "choice active" : "choice"} onClick={() => setFulfillment("delivery")}>Entrega</button>
+                    <button type="button" className={fulfillment === "pickup" ? "choice active" : "choice"} onClick={() => setFulfillment("pickup")}>Retirada</button>
+                  </div></div>
+                  {fulfillment === "delivery" && <div className="address-fields">
+                    <label>Endereço<input value={deliveryAddress} onChange={(event) => setDeliveryAddress(event.target.value)} placeholder="Rua / Avenida" autoComplete="street-address" /></label>
+                    <div className="address-row"><label>Número<input value={deliveryNumber} onChange={(event) => setDeliveryNumber(event.target.value)} placeholder="Nº" /></label><label>Bairro<input value={deliveryNeighborhood} onChange={(event) => setDeliveryNeighborhood(event.target.value)} placeholder="Bairro" /></label></div>
+                    <label>Complemento (opcional)<input value={deliveryComplement} onChange={(event) => setDeliveryComplement(event.target.value)} placeholder="Apartamento, referência..." /></label>
+                  </div>}
+                  <label>Como pretende pagar?
+                    <select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value as "Pix" | "Dinheiro" | "Cartão")}>
+                      <option value="Pix">Pix</option><option value="Dinheiro">Dinheiro</option><option value="Cartão">Cartão</option>
+                    </select>
+                  </label>
+                  {paymentMethod === "Dinheiro" && <label>Troco para quanto? (opcional)<input value={changeFor} onChange={(event) => setChangeFor(event.target.value)} placeholder="Ex.: 50,00" inputMode="decimal" /></label>}
+                  {checkoutError && <p className="checkout-error" role="alert">{checkoutError}</p>}
+                </div>
+                <button type="button" className="button button-primary checkout-button" onClick={sendOrder}>
                   ENVIAR PELO WHATSAPP <ArrowRight size={17} />
                 </button>
                 <p className="checkout-note">
