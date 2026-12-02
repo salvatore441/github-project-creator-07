@@ -107,7 +107,7 @@ export async function loadMenu(): Promise<{ categories: string[]; products: Prod
       price: Number(item.preco) || 0,
       category: category.titulo.trim(),
       image: item.imagem_local
-        ? `/${item.imagem_local.replace(/^\\/+/, "")}`
+        ? `/${item.imagem_local.split("/").filter(Boolean).join("/")}`
         : fallbackImageFor(category.titulo, item.titulo),
       available: item.disponivel !== false,
       customizations: (item.personalizacoes ?? []).map((group) => ({
