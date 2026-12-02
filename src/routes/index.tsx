@@ -244,7 +244,7 @@ function HomePage() {
       return;
     }
 
-    const phoneDigits = customerPhone.replace(/\\D/g, "");
+    const phoneDigits = customerPhone.replace(/\D/g, "");
     const validBrazilianPhone =
       phoneDigits.length === 10 ||
       phoneDigits.length === 11 ||
@@ -256,7 +256,7 @@ function HomePage() {
     }
 
     if (paymentMethod === "Dinheiro" && changeFor.trim()) {
-      const changeAmount = Number(changeFor.trim().replace(/\\./g, "").replace(",", "."));
+      const changeAmount = Number(changeFor.trim().replace(/\./g, "").replace(",", "."));
       if (!Number.isFinite(changeAmount) || changeAmount < total) {
         setCheckoutError("O valor informado para troco precisa ser válido e igual ou maior que o total do pedido.");
         return;
