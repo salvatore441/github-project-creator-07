@@ -281,6 +281,9 @@ function HomePage() {
           <a href="#cardapio" onClick={() => setMobileMenu(false)}>
             Cardápio
           </a>
+          <a href="#monte-seu-combo" onClick={() => setMobileMenu(false)}>
+            Monte seu combo
+          </a>
           <a href="#sobre" onClick={() => setMobileMenu(false)}>
             Nossa marca
           </a>
