@@ -77,10 +77,13 @@ const optimized = {
 const output = JSON.stringify(optimized) + "\n";
 await writeFile(outputPath, output, "utf8");
 
+const outputBytes = new TextEncoder().encode(output).length;
+const sourceBytes = new TextEncoder().encode(sourceContent).length;
+
 console.log(
   "Cardápio otimizado: " +
-    Buffer.byteLength(output) +
+    outputBytes +
     " bytes (origem: " +
-    new TextEncoder().encode(sourceContent).length +
+    sourceBytes +
     " bytes).",
 );
