@@ -66,7 +66,12 @@ describe("loadMenu", () => {
 
   it("rejects malformed menu data instead of silently assigning zero prices", async () => {
     const payload = {
-      categorias: [{ titulo: "Bebidas", produtos: [{ id: "water", titulo: "Água", preco: "inválido" }] }],
+      categorias: [
+        {
+          titulo: "Bebidas",
+          produtos: [{ id: "water", titulo: "Água", preco: "inválido" }],
+        },
+      ],
     };
 
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => payload }));
