@@ -101,6 +101,84 @@ describe("order helpers", () => {
     expect(getUnitPrice(cart[0]!)).toBe(35);
   });
 
+  it("restores current customization labels and prices instead of stale saved values", () => {
+    const current = product({
+      customizations: [
+        {
+          id: "flavor-group",
+          name: "Sabores",
+          min: 1,
+          max: 1,
+          options: [
+            {
+              id: "cola",
+              name: "Coca-Cola",
+              description: "",
+              price: 2,
+              available: true,
+              groupId: "flavor-group",
+              groupName: "Sabores",
+            },
+          ],
+        },
+      ],
+    });
+    const saved = JSON.stringify([
+      {
+        product: { id: "burger-1" },
+        addons: [
+          {
+            id: "cola",
+            name: "Nome antigo",
+            price: 0,
+            groupId: "flavor-group",
+            groupName: "Grupo antigo",
+          },
+        ],
+        quantity: 1,
+      },
+    ]);
+
+    const cart = restoreCart(saved, [current]);
+
+    expect(cart).toHaveLength(1);
+    expect(cart[0]?.addons[0]).toMatchObject({
+      name: "Coca-Cola",
+      price: 2,
+      groupName: "Sabores",
+    });
+    expect(getUnitPrice(cart[0]!)).toBe(32);
+  });
+
+  it("drops restored products when required customization choices are missing", () => {
+    const current = product({
+      customizations: [
+        {
+          id: "required-group",
+          name: "Escolha",
+          min: 1,
+          max: 1,
+          options: [
+            {
+              id: "required-option",
+              name: "Opção",
+              description: "",
+              price: 0,
+              available: true,
+              groupId: "required-group",
+              groupName: "Escolha",
+            },
+          ],
+        },
+      ],
+    });
+    const saved = JSON.stringify([
+      { product: { id: "burger-1" }, addons: [], quantity: 1 },
+    ]);
+
+    expect(restoreCart(saved, [current])).toEqual([]);
+  });
+
   it("recalculates combo prices using current catalog values", () => {
     const main = product({ price: 35 });
     const side = product({ id: "side-1", price: 14 });
