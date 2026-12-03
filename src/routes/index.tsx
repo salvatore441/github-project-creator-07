@@ -430,7 +430,12 @@ function HomePage() {
           >
             <Phone size={15} /> Peça pelo WhatsApp
           </a>
-          <button className="cart-button" onClick={() => setCartOpen(true)}>
+          <button
+            className="cart-button"
+            onClick={() => setCartOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={cartOpen}
+          >
             <ShoppingBag size={17} />
             <span>Meu pedido</span>
             <b>{count}</b>
