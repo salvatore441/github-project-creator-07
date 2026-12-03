@@ -146,3 +146,23 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
   .ticker .ticker-track{animation-duration:22s}
 }
 @media(prefers-reduced-motion:reduce){.ticker .ticker-track{animation:none;transform:none}*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* Navegação por âncoras com cabeçalho fixo */
+#inicio,
+#cardapio,
+#monte-seu-combo,
+#sobre,
+#contato {
+  scroll-margin-top: 104px;
+}
+
+@media (max-width: 620px) {
+  #inicio,
+  #cardapio,
+  #monte-seu-combo,
+  #sobre,
+  #contato {
+    scroll-margin-top: 82px;
+  }
+}
