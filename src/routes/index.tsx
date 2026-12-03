@@ -33,7 +33,8 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Soberano Sandwiches. Hot dogs, hambúrgueres artesanais, pastéis, porções e bebidas em Mogi das Cruzes. Peça pelo WhatsApp.",
+          "Soberano Sandwiches. Hot dogs, hambúrgueres artesanais, pastéis, porções e bebidas " +
+            "em Mogi das Cruzes. Peça pelo WhatsApp.",
       },
       { property: "og:title", content: "Soberano Sandwiches — O melhor de Mogi" },
       { property: "og:description", content: "A experiência completa em cada mordida." },
@@ -45,6 +46,8 @@ export const Route = createFileRoute("/")({
 const money = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const whatsapp = "5511974236649";
+const comboMainCategoryPattern =
+  /soberano burguer|soberano frango|soberano especiais|burguer\/ frango duplos|hot dogs e porções/i;
 
 function HomePage() {
   const [category, setCategory] = useState("Todos");
@@ -130,11 +133,7 @@ function HomePage() {
   const belowMinOrder = total < MIN_ORDER_VALUE;
   const availableProducts = products.filter((product) => product.available);
   const comboMains = availableProducts
-    .filter((product) =>
-      /soberano burguer|soberano frango|soberano especiais|burguer\/ frango duplos|hot dogs e porções/i.test(
-        product.category,
-      ),
-    )
+    .filter((product) => comboMainCategoryPattern.test(product.category))
     .filter((product) => !/porção|porçao|batata|cebola empanada/i.test(product.name));
   const comboSides = availableProducts.filter((product) =>
     /porção|porçao|batata frita|cebola empanada/i.test(product.name),
@@ -311,7 +310,9 @@ function HomePage() {
             ? `\n   Opções: ${item.addons
                 .map(
                   (addon) =>
-                    `${addon.groupName}: ${addon.name}${addon.price > 0 ? ` (${money(addon.price)})` : ""}`,
+                    `${addon.groupName}: ${addon.name}${addon.price > 0 ? ` (${money(
+                      addon.price,
+                    )})` : ""}`,
                 )
                 .join("; ")}`
             : "";
@@ -354,7 +355,8 @@ function HomePage() {
         `Total calculado no site: ${money(total)}`,
         `Observações: ${notes.trim() || "Nenhuma"}`,
         "",
-        "Aguardo a confirmação da disponibilidade, taxa/tempo de entrega e valor final pela equipe.",
+        "Aguardo a confirmação da disponibilidade, taxa/tempo de entrega " +
+          "e valor final pela equipe.",
         "Ainda não considero o pedido confirmado.",
       ].join("\n"),
     );
@@ -575,7 +577,11 @@ function HomePage() {
                   aria-pressed={comboSideId === product.id}
                 >
                   <img src={product.image} alt="" loading="lazy" />
-                  <span><strong>{product.name}</strong><small>{product.description}</small><b>{money(product.price)}</b></span>
+                  <span>
+                    <strong>{product.name}</strong>
+                    <small>{product.description}</small>
+                    <b>{money(product.price)}</b>
+                  </span>
                   {comboSideId === product.id && <Check size={17} />}
                 </button>
               ))}
