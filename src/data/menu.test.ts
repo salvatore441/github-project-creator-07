@@ -31,6 +31,7 @@ describe("loadMenu", () => {
 
     const menu = await loadMenu();
 
+    expect(fetch).toHaveBeenCalledWith("/exportacao_cardapio/cardapio-site.json");
     expect(menu.categories).toEqual(["Soberano burguer"]);
     expect(menu.products[0]).toMatchObject({
       id: "burger-1",
