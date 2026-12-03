@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { loadMenu, MIN_ORDER_VALUE, type Addon, type Product } from "@/data/menu";
+import { buildCartItemId, getUnitPrice, parseCurrencyInput, restoreCart, type CartItem } from "@/data/order";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -35,32 +36,9 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-type CartItem = {
-  cartItemId: string;
-  product: Product;
-  addons: Addon[];
-  comboProducts?: Product[];
-  quantity: number;
-};
-
 const money = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const whatsapp = "5511974236649";
-
-function buildCartItemId(productId: string, addons: Addon[]) {
-  const addonIds = addons
-    .map((a) => a.id)
-    .sort((a, b) => a.localeCompare(b))
-    .join(",");
-  return `${productId}:${addonIds}`;
-}
-
-function getUnitPrice(item: { product: Product; addons: Addon[]; comboProducts?: Product[] }) {
-  if (item.comboProducts?.length) {
-    return item.comboProducts.reduce((sum, product) => sum + product.price, 0);
-  }
-  return item.product.price + item.addons.reduce((sum, addon) => sum + addon.price, 0);
-}
 
 function HomePage() {
   const [category, setCategory] = useState("Todos");
@@ -92,20 +70,6 @@ function HomePage() {
   const [checkoutError, setCheckoutError] = useState("");
 
   useEffect(() => {
-    try {
-      const savedCart = window.localStorage.getItem("soberano-cart-v1");
-      if (savedCart) {
-        const parsed = JSON.parse(savedCart) as CartItem[];
-        if (Array.isArray(parsed)) setCart(parsed);
-      }
-    } catch {
-      window.localStorage.removeItem("soberano-cart-v1");
-    } finally {
-      setCartHydrated(true);
-    }
-  }, []);
-
-  useEffect(() => {
     if (!cartHydrated) return;
     try {
       window.localStorage.setItem("soberano-cart-v1", JSON.stringify(cart));
@@ -121,6 +85,11 @@ function HomePage() {
         if (!active) return;
         setCategories(menu.categories);
         setProducts(menu.products);
+        try {
+          setCart(restoreCart(window.localStorage.getItem("soberano-cart-v1"), menu.products));
+        } catch {
+          setCart([]);
+        }
         setMenuError("");
       })
       .catch((error: unknown) => {
@@ -128,7 +97,10 @@ function HomePage() {
         setMenuError(error instanceof Error ? error.message : "Erro ao carregar o cardápio.");
       })
       .finally(() => {
-        if (active) setMenuLoading(false);
+        if (active) {
+          setMenuLoading(false);
+          setCartHydrated(true);
+        }
       });
     return () => {
       active = false;
@@ -310,8 +282,8 @@ function HomePage() {
     }
 
     if (paymentMethod === "Dinheiro" && changeFor.trim()) {
-      const changeAmount = Number(changeFor.trim().replace(/\./g, "").replace(",", "."));
-      if (!Number.isFinite(changeAmount) || changeAmount < total) {
+      const changeAmount = parseCurrencyInput(changeFor);
+      if (changeAmount === null || changeAmount < total) {
         setCheckoutError(
           "O valor informado para troco precisa ser válido e igual ou maior que o total do pedido.",
         );
@@ -342,9 +314,10 @@ function HomePage() {
       fulfillment === "delivery"
         ? `Entrega: ${deliveryAddress}, ${deliveryNumber} — ${deliveryNeighborhood}${deliveryComplement.trim() ? ` — Complemento: ${deliveryComplement.trim()}` : ""}`
         : "Retirada no estabelecimento";
+    const changeAmount = parseCurrencyInput(changeFor);
     const paymentText =
-      paymentMethod === "Dinheiro" && changeFor.trim()
-        ? `Dinheiro (troco para R$ ${changeFor.trim()})`
+      paymentMethod === "Dinheiro" && changeAmount !== null
+        ? `Dinheiro (troco para ${money(changeAmount)})`
         : paymentMethod;
     const message = encodeURIComponent(
       `Olá, Soberano! Quero solicitar este pedido:\n\nCliente: ${customerName.trim()}\nTelefone: ${customerPhone.trim()}\nModalidade: ${fulfillmentText}\nPagamento pretendido: ${paymentText}\n\nITENS:\n${lines}\n\nTotal calculado no site: ${money(total)}\nObservações: ${notes || "Nenhuma"}\n\nAguardo a confirmação da disponibilidade, taxa/tempo de entrega e valor final pela equipe. Ainda não considero o pedido confirmado.`,
