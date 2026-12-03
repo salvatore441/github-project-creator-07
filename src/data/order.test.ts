@@ -17,11 +17,29 @@ const product = (overrides: Partial<Product> = {}): Product => ({
 describe("order helpers", () => {
   it("creates stable cart ids without losing customization group identity", () => {
     const addons = [
-      { id: "option-b", groupId: "group-b", groupName: "Grupo B", name: "B", description: "", price: 2, available: true },
-      { id: "option-a", groupId: "group-a", groupName: "Grupo A", name: "A", description: "", price: 1, available: true },
+      {
+        id: "option-b",
+        groupId: "group-b",
+        groupName: "Grupo B",
+        name: "B",
+        description: "",
+        price: 2,
+        available: true,
+      },
+      {
+        id: "option-a",
+        groupId: "group-a",
+        groupName: "Grupo A",
+        name: "A",
+        description: "",
+        price: 1,
+        available: true,
+      },
     ];
 
-    expect(buildCartItemId("burger-1", addons)).toBe(buildCartItemId("burger-1", [...addons].reverse()));
+    expect(buildCartItemId("burger-1", addons)).toBe(
+      buildCartItemId("burger-1", [...addons].reverse()),
+    );
     expect(buildCartItemId("burger-1", addons)).not.toBe(
       buildCartItemId("burger-1", [{ ...addons[0]!, groupId: "another-group" }, addons[1]!]),
     );
@@ -32,18 +50,30 @@ describe("order helpers", () => {
     const side = product({ id: "side-1", price: 12 });
     const drink = product({ id: "drink-1", price: 7 });
 
-    expect(getUnitPrice({ product: main, addons: [{ id: "a", groupId: "g", groupName: "G", name: "A", description: "", price: 3, available: true }] })).toBe(33);
-    expect(getUnitPrice({ product: main, addons: [], comboProducts: [main, side, drink] })).toBe(49);
+    const addon = {
+      id: "a",
+      groupId: "g",
+      groupName: "G",
+      name: "A",
+      description: "",
+      price: 3,
+      available: true,
+    };
+
+    expect(getUnitPrice({ product: main, addons: [addon] })).toBe(33);
+    expect(getUnitPrice({ product: main, addons: [], comboProducts: [main, side, drink] })).toBe(
+      49,
+    );
   });
 
   it.each([
-    ["50", 50],
-    ["50,00", 50],
-    ["50.00", 50],
-    ["1.250,00", 1250],
-    ["1,250.00", 1250],
-    ["1.250", 1250],
-  ])("parses the currency input %s", (input, expected) => {
+    { input: "50", expected: 50 },
+    { input: "50,00", expected: 50 },
+    { input: "50.00", expected: 50 },
+    { input: "1.250,00", expected: 1250 },
+    { input: "1,250.00", expected: 1250 },
+    { input: "1.250", expected: 1250 },
+  ])("parses the currency input $input", ({ input, expected }) => {
     expect(parseCurrencyInput(input)).toBe(expected);
   });
 
