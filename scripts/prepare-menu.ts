@@ -39,7 +39,8 @@ type ExportMenu = {
 const sourcePath = resolve("public/exportacao_cardapio/cardapio.json");
 const outputPath = resolve("public/exportacao_cardapio/cardapio-site.json");
 
-const source = JSON.parse(await readFile(sourcePath, "utf8")) as ExportMenu;
+const sourceContent = await readFile(sourcePath, "utf8");
+const source = JSON.parse(sourceContent) as ExportMenu;
 if (!Array.isArray(source.categorias)) {
   throw new Error("O arquivo original do cardápio não contém uma lista de categorias.");
 }
@@ -80,6 +81,6 @@ console.log(
   "Cardápio otimizado: " +
     Buffer.byteLength(output) +
     " bytes (origem: " +
-    Buffer.byteLength(await readFile(sourcePath)) +
+    new TextEncoder().encode(sourceContent).length +
     " bytes).",
 );
