@@ -183,7 +183,7 @@ function assertMenuPayload(value: unknown): asserts value is RawMenu {
 }
 
 export async function loadMenu(): Promise<{ categories: string[]; products: Product[] }> {
-  const response = await fetch("/exportacao_cardapio/cardapio.json");
+  const response = await fetch("/exportacao_cardapio/cardapio-site.json");
   if (!response.ok) {
     throw new Error("Não foi possível carregar o cardápio. Verifique o arquivo cardapio.json.");
   }
