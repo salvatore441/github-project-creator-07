@@ -37,16 +37,16 @@ Não cadastre preços, adicionais ou personalizações diretamente no componente
 Requisitos: Node.js e npm.
 
 ```bash
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
 ## Verificações
 
 ```bash
-npm test
-npm run lint
-npm run build
+bun run test
+bun run lint
+bun run build
 ```
 
 Execute os comandos na branch `integracao-cardapio-real`. O servidor de desenvolvimento deve permanecer aberto no terminal enquanto a aplicação estiver sendo acessada no navegador.
