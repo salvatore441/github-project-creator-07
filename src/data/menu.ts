@@ -120,8 +120,12 @@ function assertMenuPayload(value: unknown): asserts value is RawMenu {
         typeof product.preco !== "number" ||
         !Number.isFinite(product.preco) ||
         product.preco < 0 ||
-        (product.descricao !== undefined && product.descricao !== null && typeof product.descricao !== "string") ||
-        (product.imagem_local !== undefined && product.imagem_local !== null && typeof product.imagem_local !== "string") ||
+        (product.descricao !== undefined &&
+          product.descricao !== null &&
+          typeof product.descricao !== "string") ||
+        (product.imagem_local !== undefined &&
+          product.imagem_local !== null &&
+          typeof product.imagem_local !== "string") ||
         (product.disponivel !== undefined && typeof product.disponivel !== "boolean") ||
         (product.promocao !== undefined && typeof product.promocao !== "boolean")
       ) {
@@ -129,7 +133,9 @@ function assertMenuPayload(value: unknown): asserts value is RawMenu {
       }
 
       if (productIds.has(product.id)) {
-        throw new Error("O cardápio contém um identificador de produto duplicado: " + product.id + ".");
+        throw new Error(
+          "O cardápio contém um identificador de produto duplicado: " + product.id + ".",
+        );
       }
       productIds.add(product.id);
 
@@ -163,7 +169,9 @@ function assertMenuPayload(value: unknown): asserts value is RawMenu {
             typeof option.preco !== "number" ||
             !Number.isFinite(option.preco) ||
             option.preco < 0 ||
-            (option.descricao !== undefined && option.descricao !== null && typeof option.descricao !== "string") ||
+            (option.descricao !== undefined &&
+              option.descricao !== null &&
+              typeof option.descricao !== "string") ||
             (option.disponivel !== undefined && typeof option.disponivel !== "boolean")
           ) {
             throw new Error("Uma opção do grupo " + group.titulo + " está inválida.");
@@ -184,12 +192,14 @@ export async function loadMenu(): Promise<{ categories: string[]; products: Prod
   assertMenuPayload(payload);
   const data = payload;
 
-  const categories = [...new Set(
-    [...data.categorias]
-      .sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
-      .map((category) => normalizeCategoryTitle(category.titulo))
-      .filter(Boolean),
-  )];
+  const categories = [
+    ...new Set(
+      [...data.categorias]
+        .sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
+        .map((category) => normalizeCategoryTitle(category.titulo))
+        .filter(Boolean),
+    ),
+  ];
 
   const products = data.categorias.flatMap((category) =>
     category.produtos.map((item): Product => ({
