@@ -103,6 +103,8 @@ function assertMenuPayload(value: unknown): asserts value is RawMenu {
     if (
       !isRecord(category) ||
       typeof category.titulo !== "string" ||
+      !category.titulo.trim() ||
+      (category.ordem !== undefined && typeof category.ordem !== "number") ||
       !Array.isArray(category.produtos)
     ) {
       throw new Error("O cardápio contém uma categoria inválida.");
@@ -115,8 +117,13 @@ function assertMenuPayload(value: unknown): asserts value is RawMenu {
         !product.id.trim() ||
         typeof product.titulo !== "string" ||
         !product.titulo.trim() ||
-        !Number.isFinite(Number(product.preco)) ||
-        Number(product.preco) < 0
+        typeof product.preco !== "number" ||
+        !Number.isFinite(product.preco) ||
+        product.preco < 0 ||
+        (product.descricao !== undefined && product.descricao !== null && typeof product.descricao !== "string") ||
+        (product.imagem_local !== undefined && product.imagem_local !== null && typeof product.imagem_local !== "string") ||
+        (product.disponivel !== undefined && typeof product.disponivel !== "boolean") ||
+        (product.promocao !== undefined && typeof product.promocao !== "boolean")
       ) {
         throw new Error("O cardápio contém um produto com identificação, nome ou preço inválido.");
       }
@@ -135,6 +142,8 @@ function assertMenuPayload(value: unknown): asserts value is RawMenu {
           !isRecord(group) ||
           typeof group.id !== "string" ||
           typeof group.titulo !== "string" ||
+          (group.minimo !== undefined && typeof group.minimo !== "number") ||
+          (group.maximo !== undefined && typeof group.maximo !== "number") ||
           !Array.isArray(group.opcoes)
         ) {
           throw new Error("Um grupo de personalização de " + product.titulo + " está inválido.");
@@ -151,8 +160,11 @@ function assertMenuPayload(value: unknown): asserts value is RawMenu {
             !isRecord(option) ||
             typeof option.id !== "string" ||
             typeof option.titulo !== "string" ||
-            !Number.isFinite(Number(option.preco)) ||
-            Number(option.preco) < 0
+            typeof option.preco !== "number" ||
+            !Number.isFinite(option.preco) ||
+            option.preco < 0 ||
+            (option.descricao !== undefined && option.descricao !== null && typeof option.descricao !== "string") ||
+            (option.disponivel !== undefined && typeof option.disponivel !== "boolean")
           ) {
             throw new Error("Uma opção do grupo " + group.titulo + " está inválida.");
           }
