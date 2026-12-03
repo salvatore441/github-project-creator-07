@@ -465,9 +465,15 @@ function HomePage() {
       </section>
 
       <section className="ticker" aria-label="Soberano Sandwiches">
-        <div>
-          SOBERANO SANDWICHES <span>✦</span> O MELHOR DE MOGI <span>✦</span> SABOR IRRESISTÍVEL{" "}
-          <span>✦</span> A EXPERIÊNCIA COMPLETA <span>✦</span> SOBERANO SANDWICHES <span>✦</span>
+        <div className="ticker-track">
+          <span>
+            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL{" "}
+            <b>✦</b> A EXPERIÊNCIA COMPLETA <b>✦</b>
+          </span>
+          <span aria-hidden="true">
+            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL{" "}
+            <b>✦</b> A EXPERIÊNCIA COMPLETA <b>✦</b>
+          </span>
         </div>
       </section>
 
@@ -970,11 +976,11 @@ function HomePage() {
                     </div>
                   ))}
                 </div>
-                {featuredProducts.some((product) => !cart.some((item) => item.product.id === product.id)) && (
+                {featuredProducts.some((product) => !cart.some((item) => item.product.id === product.id || item.comboProducts?.some((comboProduct) => comboProduct.id === product.id))) && (
                   <section className="cart-suggestions" aria-label="Sugestões da casa">
                     <strong>QUE TAL COMPLETAR SEU PEDIDO?</strong>
                     <div>
-                      {featuredProducts.filter((product) => !cart.some((item) => item.product.id === product.id)).slice(0, 2).map((product) => (
+                      {featuredProducts.filter((product) => !cart.some((item) => item.product.id === product.id || item.comboProducts?.some((comboProduct) => comboProduct.id === product.id))).slice(0, 2).map((product) => (
                         <article key={product.id}>
                           <img src={product.image} alt="" loading="lazy" />
                           <span><b>{product.name}</b><small>{money(product.price)}</small></span>
