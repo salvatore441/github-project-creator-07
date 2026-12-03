@@ -90,6 +90,7 @@ function HomePage() {
         } catch {
           setCart([]);
         }
+        setCartHydrated(true);
         setMenuError("");
       })
       .catch((error: unknown) => {
@@ -97,10 +98,7 @@ function HomePage() {
         setMenuError(error instanceof Error ? error.message : "Erro ao carregar o cardápio.");
       })
       .finally(() => {
-        if (active) {
-          setMenuLoading(false);
-          setCartHydrated(true);
-        }
+        if (active) setMenuLoading(false);
       });
     return () => {
       active = false;
