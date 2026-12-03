@@ -34,7 +34,7 @@ Não cadastre preços, adicionais ou personalizações diretamente no componente
 
 ## Rodar localmente
 
-Requisitos: Node.js e npm.
+Requisito: Bun instalado.
 
 ```bash
 bun install
@@ -49,4 +49,4 @@ bun run lint
 bun run build
 ```
 
-Execute os comandos na branch `integracao-cardapio-real`. O servidor de desenvolvimento deve permanecer aberto no terminal enquanto a aplicação estiver sendo acessada no navegador.
+Execute os comandos na branch que estiver sendo validada. Mantenha o servidor de desenvolvimento aberto enquanto a aplicação estiver sendo acessada no navegador.
