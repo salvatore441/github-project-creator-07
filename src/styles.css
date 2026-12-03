@@ -108,8 +108,10 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .text-link{display:inline-flex;align-items:center;gap:8px;padding:11px 14px;border:1px solid #e1303a88;background:#e51e2a18;color:#fff0e8;font-weight:900;font-size:10px;letter-spacing:.4px;transition:background .2s,transform .2s}
 .text-link:hover{background:#e51e2a35;transform:translateY(-2px)}
 .ticker{overflow:hidden}
-.ticker div{width:max-content;min-width:100%;animation:soberano-ticker 28s linear infinite;will-change:transform}
-@keyframes soberano-ticker{from{transform:translateX(0)}to{transform:translateX(-25%)}}
+.ticker .ticker-track{display:flex;width:max-content;min-width:0;text-align:left;animation:soberano-ticker 28s linear infinite;will-change:transform}
+.ticker-track span{flex:0 0 auto;display:block;padding-right:28px}
+.ticker-track b{color:var(--yellow);padding:0 14px}
+@keyframes soberano-ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .combo-builder{grid-template-columns:1fr;gap:24px}
 .combo-choice-group{min-width:0}
 .combo-choice-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;color:#4c463e}
@@ -141,6 +143,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
   .combo-option-list{grid-template-columns:1fr;max-height:260px}
   .combo-option>img{width:68px;height:60px;flex-basis:68px}
   .text-link{padding:10px 11px}
-  .ticker div{animation-duration:22s}
+  .ticker .ticker-track{animation-duration:22s}
 }
-@media(prefers-reduced-motion:reduce){.ticker div{animation:none;transform:none}*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){.ticker .ticker-track{animation:none;transform:none}*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
