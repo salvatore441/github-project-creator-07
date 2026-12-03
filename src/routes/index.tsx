@@ -39,6 +39,7 @@ type CartItem = {
   cartItemId: string;
   product: Product;
   addons: Addon[];
+  comboProducts?: Product[];
   quantity: number;
 };
 
@@ -54,7 +55,10 @@ function buildCartItemId(productId: string, addons: Addon[]) {
   return `${productId}:${addonIds}`;
 }
 
-function getUnitPrice(item: { product: Product; addons: Addon[] }) {
+function getUnitPrice(item: { product: Product; addons: Addon[]; comboProducts?: Product[] }) {
+  if (item.comboProducts?.length) {
+    return item.comboProducts.reduce((sum, product) => sum + product.price, 0);
+  }
   return item.product.price + item.addons.reduce((sum, addon) => sum + addon.price, 0);
 }
 
@@ -66,6 +70,7 @@ function HomePage() {
   const [menuLoading, setMenuLoading] = useState(true);
   const [menuError, setMenuError] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartHydrated, setCartHydrated] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [notes, setNotes] = useState("");
@@ -85,6 +90,29 @@ function HomePage() {
   const [paymentMethod, setPaymentMethod] = useState<"Pix" | "Dinheiro" | "Cartão">("Pix");
   const [changeFor, setChangeFor] = useState("");
   const [checkoutError, setCheckoutError] = useState("");
+
+  useEffect(() => {
+    try {
+      const savedCart = window.localStorage.getItem("soberano-cart-v1");
+      if (savedCart) {
+        const parsed = JSON.parse(savedCart) as CartItem[];
+        if (Array.isArray(parsed)) setCart(parsed);
+      }
+    } catch {
+      window.localStorage.removeItem("soberano-cart-v1");
+    } finally {
+      setCartHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!cartHydrated) return;
+    try {
+      window.localStorage.setItem("soberano-cart-v1", JSON.stringify(cart));
+    } catch {
+      // A sacola continua funcional mesmo se o navegador bloquear o armazenamento.
+    }
+  }, [cart, cartHydrated]);
 
   useEffect(() => {
     let active = true;
@@ -167,18 +195,35 @@ function HomePage() {
 
   function addComboToCart() {
     if (selectedComboProducts.length !== 3) return;
+    const [main, side, drink] = selectedComboProducts;
+    const cartItemId = `combo:${selectedComboProducts.map((product) => product.id).join("+")}`;
+    const comboProduct: Product = {
+      id: cartItemId,
+      name: "Combo Soberano",
+      description: `${main.name} + ${side.name} + ${drink.name}`,
+      price: comboTotal,
+      category: "Combos",
+      image: main.image,
+      available: true,
+      customizations: [],
+    };
     setCart((current) => {
-      let next = [...current];
-      for (const product of selectedComboProducts) {
-        const cartItemId = buildCartItemId(product.id, []);
-        const found = next.find((item) => item.cartItemId === cartItemId);
-        next = found
-          ? next.map((item) =>
-              item.cartItemId === cartItemId ? { ...item, quantity: item.quantity + 1 } : item,
-            )
-          : [...next, { cartItemId, product, addons: [], quantity: 1 }];
+      const found = current.find((item) => item.cartItemId === cartItemId);
+      if (found) {
+        return current.map((item) =>
+          item.cartItemId === cartItemId ? { ...item, quantity: item.quantity + 1 } : item,
+        );
       }
-      return next;
+      return [
+        ...current,
+        {
+          cartItemId,
+          product: comboProduct,
+          addons: [],
+          comboProducts: [...selectedComboProducts],
+          quantity: 1,
+        },
+      ];
     });
     setCartOpen(true);
   }
@@ -285,7 +330,10 @@ function HomePage() {
           item.addons.length > 0
             ? `\n   Opções: ${item.addons.map((a) => `${a.groupName}: ${a.name}${a.price > 0 ? ` (${money(a.price)})` : ""}`).join("; ")}`
             : "";
-        return `${item.quantity}x ${item.product.name} — ${money(unitPrice * item.quantity)}${addonsText}`;
+        const comboDetails = item.comboProducts?.length
+          ? `\\n   Combo: ${item.comboProducts.map((product) => `${product.name} (${money(product.price)})`).join(" + ")}`
+          : "";
+        return `${item.quantity}x ${item.product.name} — ${money(unitPrice * item.quantity)}${comboDetails}${addonsText}`;
       })
       .join("\n");
     const fulfillmentText =
@@ -470,39 +518,42 @@ function HomePage() {
           </p>
         </div>
         <div className="combo-builder">
-          <label>
-            1. Escolha seu lanche
-            <select value={comboMainId} onChange={(event) => setComboMainId(event.target.value)}>
-              <option value="">Selecione um lanche</option>
+          <div className="combo-choice-group">
+            <div className="combo-choice-heading"><strong>1. ESCOLHA SEU LANCHE</strong><span>{comboMains.length} opções</span></div>
+            <div className="combo-option-list">
               {comboMains.map((product) => (
-                <option key={product.id} value={product.id}>
-                  {product.name} — {money(product.price)}
-                </option>
+                <button type="button" key={product.id} className={comboMainId === product.id ? "combo-option active" : "combo-option"} onClick={() => setComboMainId(product.id)} aria-pressed={comboMainId === product.id}>
+                  <img src={product.image} alt="" loading="lazy" />
+                  <span><strong>{product.name}</strong><small>{product.description}</small><b>{money(product.price)}</b></span>
+                  {comboMainId === product.id && <Check size={17} />}
+                </button>
               ))}
-            </select>
-          </label>
-          <label>
-            2. Escolha um acompanhamento
-            <select value={comboSideId} onChange={(event) => setComboSideId(event.target.value)}>
-              <option value="">Selecione um acompanhamento</option>
+            </div>
+          </div>
+          <div className="combo-choice-group">
+            <div className="combo-choice-heading"><strong>2. ESCOLHA UM ACOMPANHAMENTO</strong><span>{comboSides.length} opções</span></div>
+            <div className="combo-option-list">
               {comboSides.map((product) => (
-                <option key={product.id} value={product.id}>
-                  {product.name} — {money(product.price)}
-                </option>
+                <button type="button" key={product.id} className={comboSideId === product.id ? "combo-option active" : "combo-option"} onClick={() => setComboSideId(product.id)} aria-pressed={comboSideId === product.id}>
+                  <img src={product.image} alt="" loading="lazy" />
+                  <span><strong>{product.name}</strong><small>{product.description}</small><b>{money(product.price)}</b></span>
+                  {comboSideId === product.id && <Check size={17} />}
+                </button>
               ))}
-            </select>
-          </label>
-          <label>
-            3. Escolha uma bebida
-            <select value={comboDrinkId} onChange={(event) => setComboDrinkId(event.target.value)}>
-              <option value="">Selecione uma bebida</option>
+            </div>
+          </div>
+          <div className="combo-choice-group">
+            <div className="combo-choice-heading"><strong>3. ESCOLHA UMA BEBIDA</strong><span>{comboDrinks.length} opções</span></div>
+            <div className="combo-option-list">
               {comboDrinks.map((product) => (
-                <option key={product.id} value={product.id}>
-                  {product.name} — {money(product.price)}
-                </option>
+                <button type="button" key={product.id} className={comboDrinkId === product.id ? "combo-option active" : "combo-option"} onClick={() => setComboDrinkId(product.id)} aria-pressed={comboDrinkId === product.id}>
+                  <img src={product.image} alt="" loading="lazy" />
+                  <span><strong>{product.name}</strong><small>{product.description}</small><b>{money(product.price)}</b></span>
+                  {comboDrinkId === product.id && <Check size={17} />}
+                </button>
               ))}
-            </select>
-          </label>
+            </div>
+          </div>
           <div className="combo-summary">
             <div>
               <span>{selectedComboProducts.length} de 3 itens escolhidos</span>
@@ -883,6 +934,14 @@ function HomePage() {
                       <div className="cart-item-main">
                         <strong>{item.product.name}</strong>
                         <span>{money(getUnitPrice(item))}</span>
+                        {item.comboProducts?.length ? (
+                          <div className="cart-item-addons">
+                            <strong>COMPOSIÇÃO DO COMBO</strong>
+                            {item.comboProducts.map((product) => (
+                              <div key={product.id}>{product.name} — {money(product.price)}</div>
+                            ))}
+                          </div>
+                        ) : null}
                         {item.addons.length > 0 && (
                           <div className="cart-item-addons">
                             {item.addons
@@ -909,6 +968,20 @@ function HomePage() {
                     </div>
                   ))}
                 </div>
+                {featuredProducts.some((product) => !cart.some((item) => item.product.id === product.id)) && (
+                  <section className="cart-suggestions" aria-label="Sugestões da casa">
+                    <strong>QUE TAL COMPLETAR SEU PEDIDO?</strong>
+                    <div>
+                      {featuredProducts.filter((product) => !cart.some((item) => item.product.id === product.id)).slice(0, 2).map((product) => (
+                        <article key={product.id}>
+                          <img src={product.image} alt="" loading="lazy" />
+                          <span><b>{product.name}</b><small>{money(product.price)}</small></span>
+                          <button type="button" onClick={() => addToCart(product)} aria-label={`Adicionar ${product.name}`}><Plus size={15} /></button>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                )}
                 <label className="notes-label" htmlFor="order-notes">
                   OBSERVAÇÕES DO PEDIDO
                 </label>
