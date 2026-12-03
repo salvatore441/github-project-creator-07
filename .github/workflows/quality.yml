@@ -9,6 +9,7 @@ on:
   pull_request:
     branches:
       - main
+      - integracao-cardapio-real
 
 permissions:
   contents: read
@@ -31,6 +32,9 @@ jobs:
 
       - name: Lint
         run: bun run lint
+
+      - name: TypeScript
+        run: bunx tsc --noEmit
 
       - name: Tests
         run: bun run test
