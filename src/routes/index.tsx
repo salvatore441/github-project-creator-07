@@ -305,7 +305,7 @@ function HomePage() {
             ? `\n   Opções: ${item.addons.map((a) => `${a.groupName}: ${a.name}${a.price > 0 ? ` (${money(a.price)})` : ""}`).join("; ")}`
             : "";
         const comboDetails = item.comboProducts?.length
-          ? `\\n   Combo: ${item.comboProducts.map((product) => `${product.name} (${money(product.price)})`).join(" + ")}`
+          ? `\n   Combo: ${item.comboProducts.map((product) => `${product.name} (${money(product.price)})`).join(" + ")}`
           : "";
         return `${item.quantity}x ${item.product.name} — ${money(unitPrice * item.quantity)}${comboDetails}${addonsText}`;
       })
