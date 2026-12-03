@@ -21,7 +21,9 @@ Site responsivo da Soberano Sandwiches, desenvolvido com React, TypeScript, TanS
 - `src/routes/index.tsx`: página, vitrine, cardápio, personalizações, sacola e checkout.
 - `src/data/menu.ts`: tipagem e transformação do JSON oficial em produtos usados pela interface.
 - `src/styles.css`: identidade visual e estilos responsivos.
-- `public/exportacao_cardapio/cardapio.json`: fonte dos nomes, descrições, preços, categorias, disponibilidade e personalizações.
+- `public/exportacao_cardapio/cardapio.json`: exportação original preservada como fonte dos dados comerciais.
+- `public/exportacao_cardapio/cardapio-site.json`: versão reduzida usada pela aplicação, sem metadados desnecessários do fornecedor.
+- `scripts/prepare-menu.ts`: gera novamente a versão reduzida a partir da exportação original.
 - `public/exportacao_cardapio/imagens/`: imagens locais dos produtos.
 
 ## Configurações comerciais
@@ -38,6 +40,7 @@ Requisito: Bun instalado.
 
 ```bash
 bun install
+bun run prepare:menu
 bun run dev
 ```
 
