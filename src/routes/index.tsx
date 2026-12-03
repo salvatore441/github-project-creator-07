@@ -195,7 +195,9 @@ function HomePage() {
 
   function addComboToCart() {
     if (selectedComboProducts.length !== 3) return;
-    const [main, side, drink] = selectedComboProducts;
+    const main = selectedComboProducts[0]!;
+    const side = selectedComboProducts[1]!;
+    const drink = selectedComboProducts[2]!;
     const cartItemId = `combo:${selectedComboProducts.map((product) => product.id).join("+")}`;
     const comboProduct: Product = {
       id: cartItemId,
