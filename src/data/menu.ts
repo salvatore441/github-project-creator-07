@@ -69,8 +69,97 @@ type RawMenu = {
 
 const FALLBACK_IMAGE = "/soberano-placeholder.svg";
 
-function fallbackImageFor() {
-  return FALLBACK_IMAGE;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function normalizeCategoryTitle(value: string): string {
+  const normalized = value.trim().replace(/\s+/g, " ");
+  return normalized ? normalized[0]!.toLocaleUpperCase("pt-BR") + normalized.slice(1) : "";
+}
+
+function resolveImagePath(value?: string | null): string {
+  if (!value) return FALLBACK_IMAGE;
+
+  const normalized = value.replace(/\\/g, "/").replace(/^\/+/, "");
+  if (
+    !normalized.startsWith("exportacao_cardapio/imagens/") ||
+    normalized.split("/").includes("..")
+  ) {
+    return FALLBACK_IMAGE;
+  }
+
+  return "/" + normalized;
+}
+
+function assertMenuPayload(value: unknown): asserts value is RawMenu {
+  if (!isRecord(value) || !Array.isArray(value.categorias) || value.categorias.length === 0) {
+    throw new Error("O cardápio está em um formato inválido: categorias não encontradas.");
+  }
+
+  const productIds = new Set<string>();
+
+  for (const category of value.categorias) {
+    if (
+      !isRecord(category) ||
+      typeof category.titulo !== "string" ||
+      !Array.isArray(category.produtos)
+    ) {
+      throw new Error("O cardápio contém uma categoria inválida.");
+    }
+
+    for (const product of category.produtos) {
+      if (
+        !isRecord(product) ||
+        typeof product.id !== "string" ||
+        !product.id.trim() ||
+        typeof product.titulo !== "string" ||
+        !product.titulo.trim() ||
+        !Number.isFinite(Number(product.preco)) ||
+        Number(product.preco) < 0
+      ) {
+        throw new Error("O cardápio contém um produto com identificação, nome ou preço inválido.");
+      }
+
+      if (productIds.has(product.id)) {
+        throw new Error("O cardápio contém um identificador de produto duplicado: " + product.id + ".");
+      }
+      productIds.add(product.id);
+
+      if (product.personalizacoes !== undefined && !Array.isArray(product.personalizacoes)) {
+        throw new Error("As personalizações de " + product.titulo + " estão em formato inválido.");
+      }
+
+      for (const group of product.personalizacoes ?? []) {
+        if (
+          !isRecord(group) ||
+          typeof group.id !== "string" ||
+          typeof group.titulo !== "string" ||
+          !Array.isArray(group.opcoes)
+        ) {
+          throw new Error("Um grupo de personalização de " + product.titulo + " está inválido.");
+        }
+
+        const min = Number(group.minimo ?? 0);
+        const max = Number(group.maximo ?? group.opcoes.length);
+        if (!Number.isInteger(min) || !Number.isInteger(max) || min < 0 || max < min) {
+          throw new Error("Os limites do grupo " + group.titulo + " estão inválidos.");
+        }
+
+        for (const option of group.opcoes) {
+          if (
+            !isRecord(option) ||
+            typeof option.id !== "string" ||
+            typeof option.titulo !== "string" ||
+            !Number.isFinite(Number(option.preco)) ||
+            Number(option.preco) < 0
+          ) {
+            throw new Error("Uma opção do grupo " + group.titulo + " está inválida.");
+          }
+        }
+      }
+    }
+  }
 }
 
 export async function loadMenu(): Promise<{ categories: string[]; products: Product[] }> {
@@ -79,35 +168,39 @@ export async function loadMenu(): Promise<{ categories: string[]; products: Prod
     throw new Error("Não foi possível carregar o cardápio. Verifique o arquivo cardapio.json.");
   }
 
-  const data = (await response.json()) as RawMenu;
-  const categories = [...data.categorias]
-    .sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
-    .map((category) => category.titulo.trim());
+  const payload: unknown = await response.json();
+  assertMenuPayload(payload);
+  const data = payload;
+
+  const categories = [...new Set(
+    [...data.categorias]
+      .sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
+      .map((category) => normalizeCategoryTitle(category.titulo))
+      .filter(Boolean),
+  )];
 
   const products = data.categorias.flatMap((category) =>
     category.produtos.map((item): Product => ({
       id: item.id,
-      name: item.titulo,
-      description: item.descricao ?? "",
-      price: Number(item.preco) || 0,
-      category: category.titulo.trim(),
-      image: item.imagem_local
-        ? `/${item.imagem_local.split("/").filter(Boolean).join("/")}`
-        : fallbackImageFor(),
+      name: item.titulo.trim(),
+      description: item.descricao?.trim() ?? "",
+      price: Number(item.preco),
+      category: normalizeCategoryTitle(category.titulo),
+      image: resolveImagePath(item.imagem_local),
       available: item.disponivel !== false,
       customizations: (item.personalizacoes ?? []).map((group) => ({
         id: group.id,
-        name: group.titulo,
+        name: group.titulo.trim(),
         min: group.minimo ?? 0,
         max: group.maximo ?? group.opcoes.length,
         options: group.opcoes.map((option) => ({
           id: option.id,
-          name: option.titulo,
-          description: option.descricao ?? "",
-          price: Number(option.preco) || 0,
+          name: option.titulo.trim(),
+          description: option.descricao?.trim() ?? "",
+          price: Number(option.preco),
           available: option.disponivel !== false,
           groupId: group.id,
-          groupName: group.titulo,
+          groupName: group.titulo.trim(),
         })),
       })),
       tag: item.promocao ? "Promoção" : undefined,
