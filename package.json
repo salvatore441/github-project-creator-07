@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "bun run prepare:menu && vite dev",
     "build": "bun run prepare:menu && vite build",
-    "build:dev": "vite build --mode development",
+    "build:dev": "bun run prepare:menu && vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
