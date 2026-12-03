@@ -18,7 +18,13 @@ import {
   X,
 } from "lucide-react";
 import { loadMenu, MIN_ORDER_VALUE, type Addon, type Product } from "@/data/menu";
-import { buildCartItemId, getUnitPrice, parseCurrencyInput, restoreCart, type CartItem } from "@/data/order";
+import {
+  buildCartItemId,
+  getUnitPrice,
+  parseCurrencyInput,
+  restoreCart,
+  type CartItem,
+} from "@/data/order";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -258,7 +264,9 @@ function HomePage() {
 
     if (belowMinOrder) {
       setCheckoutError(
-        `O pedido mínimo é ${money(MIN_ORDER_VALUE)}. Adicione mais ${money(MIN_ORDER_VALUE - total)} para continuar.`,
+        `O pedido mínimo é ${money(MIN_ORDER_VALUE)}. Adicione mais ${money(
+          MIN_ORDER_VALUE - total,
+        )} para continuar.`,
       );
       return;
     }
@@ -300,17 +308,31 @@ function HomePage() {
         const unitPrice = getUnitPrice(item);
         const addonsText =
           item.addons.length > 0
-            ? `\n   Opções: ${item.addons.map((a) => `${a.groupName}: ${a.name}${a.price > 0 ? ` (${money(a.price)})` : ""}`).join("; ")}`
+            ? `\n   Opções: ${item.addons
+                .map(
+                  (addon) =>
+                    `${addon.groupName}: ${addon.name}${addon.price > 0 ? ` (${money(addon.price)})` : ""}`,
+                )
+                .join("; ")}`
             : "";
         const comboDetails = item.comboProducts?.length
-          ? `\n   Combo: ${item.comboProducts.map((product) => `${product.name} (${money(product.price)})`).join(" + ")}`
+          ? `\n   Combo: ${item.comboProducts
+              .map((product) => `${product.name} (${money(product.price)})`)
+              .join(" + ")}`
           : "";
-        return `${item.quantity}x ${item.product.name} — ${money(unitPrice * item.quantity)}${comboDetails}${addonsText}`;
+        return `${item.quantity}x ${item.product.name} — ${money(
+          unitPrice * item.quantity,
+        )}${comboDetails}${addonsText}`;
       })
       .join("\n");
     const fulfillmentText =
       fulfillment === "delivery"
-        ? `Entrega: ${deliveryAddress}, ${deliveryNumber} — ${deliveryNeighborhood}${deliveryComplement.trim() ? ` — Complemento: ${deliveryComplement.trim()}` : ""}`
+        ? [
+            `Entrega: ${deliveryAddress}, ${deliveryNumber} — ${deliveryNeighborhood}`,
+            deliveryComplement.trim() ? `Complemento: ${deliveryComplement.trim()}` : "",
+          ]
+            .filter(Boolean)
+            .join(" — ")
         : "Retirada no estabelecimento";
     const changeAmount = parseCurrencyInput(changeFor);
     const paymentText =
@@ -318,7 +340,23 @@ function HomePage() {
         ? `Dinheiro (troco para ${money(changeAmount)})`
         : paymentMethod;
     const message = encodeURIComponent(
-      `Olá, Soberano! Quero solicitar este pedido:\n\nCliente: ${customerName.trim()}\nTelefone: ${customerPhone.trim()}\nModalidade: ${fulfillmentText}\nPagamento pretendido: ${paymentText}\n\nITENS:\n${lines}\n\nTotal calculado no site: ${money(total)}\nObservações: ${notes || "Nenhuma"}\n\nAguardo a confirmação da disponibilidade, taxa/tempo de entrega e valor final pela equipe. Ainda não considero o pedido confirmado.`,
+      [
+        "Olá, Soberano! Quero solicitar este pedido:",
+        "",
+        `Cliente: ${customerName.trim()}`,
+        `Telefone: ${customerPhone.trim()}`,
+        `Modalidade: ${fulfillmentText}`,
+        `Pagamento pretendido: ${paymentText}`,
+        "",
+        "ITENS:",
+        lines,
+        "",
+        `Total calculado no site: ${money(total)}`,
+        `Observações: ${notes.trim() || "Nenhuma"}`,
+        "",
+        "Aguardo a confirmação da disponibilidade, taxa/tempo de entrega e valor final pela equipe.",
+        "Ainda não considero o pedido confirmado.",
+      ].join("\n"),
     );
     window.open(`https://wa.me/${whatsapp}?text=${message}`, "_blank", "noopener,noreferrer");
   }
@@ -498,22 +536,44 @@ function HomePage() {
         </div>
         <div className="combo-builder">
           <div className="combo-choice-group">
-            <div className="combo-choice-heading"><strong>1. ESCOLHA SEU LANCHE</strong><span>{comboMains.length} opções</span></div>
+            <div className="combo-choice-heading">
+              <strong>1. ESCOLHA SEU LANCHE</strong>
+              <span>{comboMains.length} opções</span>
+            </div>
             <div className="combo-option-list">
               {comboMains.map((product) => (
-                <button type="button" key={product.id} className={comboMainId === product.id ? "combo-option active" : "combo-option"} onClick={() => setComboMainId(product.id)} aria-pressed={comboMainId === product.id}>
+                <button
+                  type="button"
+                  key={product.id}
+                  className={comboMainId === product.id ? "combo-option active" : "combo-option"}
+                  onClick={() => setComboMainId(product.id)}
+                  aria-pressed={comboMainId === product.id}
+                >
                   <img src={product.image} alt="" loading="lazy" />
-                  <span><strong>{product.name}</strong><small>{product.description}</small><b>{money(product.price)}</b></span>
+                  <span>
+                    <strong>{product.name}</strong>
+                    <small>{product.description}</small>
+                    <b>{money(product.price)}</b>
+                  </span>
                   {comboMainId === product.id && <Check size={17} />}
                 </button>
               ))}
             </div>
           </div>
           <div className="combo-choice-group">
-            <div className="combo-choice-heading"><strong>2. ESCOLHA UM ACOMPANHAMENTO</strong><span>{comboSides.length} opções</span></div>
+            <div className="combo-choice-heading">
+              <strong>2. ESCOLHA UM ACOMPANHAMENTO</strong>
+              <span>{comboSides.length} opções</span>
+            </div>
             <div className="combo-option-list">
               {comboSides.map((product) => (
-                <button type="button" key={product.id} className={comboSideId === product.id ? "combo-option active" : "combo-option"} onClick={() => setComboSideId(product.id)} aria-pressed={comboSideId === product.id}>
+                <button
+                  type="button"
+                  key={product.id}
+                  className={comboSideId === product.id ? "combo-option active" : "combo-option"}
+                  onClick={() => setComboSideId(product.id)}
+                  aria-pressed={comboSideId === product.id}
+                >
                   <img src={product.image} alt="" loading="lazy" />
                   <span><strong>{product.name}</strong><small>{product.description}</small><b>{money(product.price)}</b></span>
                   {comboSideId === product.id && <Check size={17} />}
@@ -522,10 +582,19 @@ function HomePage() {
             </div>
           </div>
           <div className="combo-choice-group">
-            <div className="combo-choice-heading"><strong>3. ESCOLHA UMA BEBIDA</strong><span>{comboDrinks.length} opções</span></div>
+            <div className="combo-choice-heading">
+              <strong>3. ESCOLHA UMA BEBIDA</strong>
+              <span>{comboDrinks.length} opções</span>
+            </div>
             <div className="combo-option-list">
               {comboDrinks.map((product) => (
-                <button type="button" key={product.id} className={comboDrinkId === product.id ? "combo-option active" : "combo-option"} onClick={() => setComboDrinkId(product.id)} aria-pressed={comboDrinkId === product.id}>
+                <button
+                  type="button"
+                  key={product.id}
+                  className={comboDrinkId === product.id ? "combo-option active" : "combo-option"}
+                  onClick={() => setComboDrinkId(product.id)}
+                  aria-pressed={comboDrinkId === product.id}
+                >
                   <img src={product.image} alt="" loading="lazy" />
                   <span><strong>{product.name}</strong><small>{product.description}</small><b>{money(product.price)}</b></span>
                   {comboDrinkId === product.id && <Check size={17} />}
@@ -947,15 +1016,40 @@ function HomePage() {
                     </div>
                   ))}
                 </div>
-                {featuredProducts.some((product) => !cart.some((item) => item.product.id === product.id || item.comboProducts?.some((comboProduct) => comboProduct.id === product.id))) && (
+                {featuredProducts.some(
+                  (product) =>
+                    !cart.some(
+                      (item) =>
+                        item.product.id === product.id ||
+                        item.comboProducts?.some((comboProduct) => comboProduct.id === product.id),
+                    ),
+                ) && (
                   <section className="cart-suggestions" aria-label="Sugestões da casa">
                     <strong>QUE TAL COMPLETAR SEU PEDIDO?</strong>
                     <div>
-                      {featuredProducts.filter((product) => !cart.some((item) => item.product.id === product.id || item.comboProducts?.some((comboProduct) => comboProduct.id === product.id))).slice(0, 2).map((product) => (
+                      {featuredProducts
+                        .filter(
+                          (product) =>
+                            !cart.some(
+                              (item) =>
+                                item.product.id === product.id ||
+                                item.comboProducts?.some(
+                                  (comboProduct) => comboProduct.id === product.id,
+                                ),
+                            ),
+                        )
+                        .slice(0, 2)
+                        .map((product) => (
                         <article key={product.id}>
                           <img src={product.image} alt="" loading="lazy" />
                           <span><b>{product.name}</b><small>{money(product.price)}</small></span>
-                          <button type="button" onClick={() => addToCart(product)} aria-label={`Adicionar ${product.name}`}><Plus size={15} /></button>
+                          <button
+                            type="button"
+                            onClick={() => addToCart(product)}
+                            aria-label={`Adicionar ${product.name}`}
+                          >
+                            <Plus size={15} />
+                          </button>
                         </article>
                       ))}
                     </div>
