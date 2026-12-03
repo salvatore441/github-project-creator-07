@@ -23,7 +23,7 @@ Site responsivo da Soberano Sandwiches, desenvolvido com React, TypeScript, TanS
 - `src/styles.css`: identidade visual e estilos responsivos.
 - `public/exportacao_cardapio/cardapio.json`: exportação original preservada como fonte dos dados comerciais.
 - `public/exportacao_cardapio/cardapio-site.json`: versão reduzida usada pela aplicação, sem metadados desnecessários do fornecedor.
-- `scripts/prepare-menu.ts`: gera novamente a versão reduzida a partir da exportação original.
+- `scripts/prepare-menu.ts`: gera novamente a versão reduzida a partir da exportação original. O comando `bun run dev` executa essa etapa automaticamente; também é possível rodar `bun run prepare:menu` após atualizar a exportação.
 - `public/exportacao_cardapio/imagens/`: imagens locais dos produtos.
 
 ## Configurações comerciais
@@ -40,7 +40,6 @@ Requisito: Bun instalado.
 
 ```bash
 bun install
-bun run prepare:menu
 bun run dev
 ```
 
