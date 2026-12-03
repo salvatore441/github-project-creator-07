@@ -79,12 +79,22 @@ const FALLBACK_IMAGES: Record<string, string> = {
 
 function fallbackImageFor(category: string, productName: string) {
   const value = `${category} ${productName}`.toLocaleLowerCase("pt-BR");
-  if (value.includes("burguer") || value.includes("frango") || value.includes("sandu")) return FALLBACK_IMAGES.burger;
+  if (value.includes("burguer") || value.includes("frango") || value.includes("sandu"))
+    return FALLBACK_IMAGES.burger;
   if (value.includes("hot dog") || value.includes("dog")) return FALLBACK_IMAGES.hotdog;
   if (value.includes("pastel")) return FALLBACK_IMAGES.pastel;
-  if (value.includes("batata") || value.includes("porção") || value.includes("salgado")) return FALLBACK_IMAGES.fries;
-  if (value.includes("bebida") || value.includes("refrigerante") || value.includes("suco") || value.includes("cerveja") || value.includes("energético")) return FALLBACK_IMAGES.drink;
-  if (value.includes("açai") || value.includes("chocolate") || value.includes("bala")) return FALLBACK_IMAGES.dessert;
+  if (value.includes("batata") || value.includes("porção") || value.includes("salgado"))
+    return FALLBACK_IMAGES.fries;
+  if (
+    value.includes("bebida") ||
+    value.includes("refrigerante") ||
+    value.includes("suco") ||
+    value.includes("cerveja") ||
+    value.includes("energético")
+  )
+    return FALLBACK_IMAGES.drink;
+  if (value.includes("açai") || value.includes("chocolate") || value.includes("bala"))
+    return FALLBACK_IMAGES.dessert;
   return FALLBACK_IMAGES.default;
 }
 
