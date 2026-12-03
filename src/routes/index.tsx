@@ -79,6 +79,26 @@ function HomePage() {
   const [checkoutError, setCheckoutError] = useState("");
 
   useEffect(() => {
+    if (!cartOpen && !customizingProduct) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setCartOpen(false);
+        setCustomizingProduct(null);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [cartOpen, customizingProduct]);
+
+  useEffect(() => {
     if (!cartHydrated) return;
     try {
       window.localStorage.setItem("soberano-cart-v1", JSON.stringify(cart));
@@ -384,7 +404,10 @@ function HomePage() {
             SOBERANO<span>SANDWICHES</span>
           </span>
         </a>
-        <nav className={mobileMenu ? "nav-links open" : "nav-links"}>
+        <nav
+          id="site-navigation"
+          className={mobileMenu ? "nav-links open" : "nav-links"}
+        >
           <a href="#cardapio" onClick={() => setMobileMenu(false)}>
             Cardápio
           </a>
@@ -415,7 +438,9 @@ function HomePage() {
           <button
             className="mobile-toggle"
             onClick={() => setMobileMenu(!mobileMenu)}
-            aria-label="Abrir menu"
+            aria-label={mobileMenu ? "Fechar menu" : "Abrir menu"}
+            aria-expanded={mobileMenu}
+            aria-controls="site-navigation"
           >
             {mobileMenu ? <X /> : <Menu />}
           </button>
@@ -602,7 +627,11 @@ function HomePage() {
                   aria-pressed={comboDrinkId === product.id}
                 >
                   <img src={product.image} alt="" loading="lazy" />
-                  <span><strong>{product.name}</strong><small>{product.description}</small><b>{money(product.price)}</b></span>
+                  <span>
+                    <strong>{product.name}</strong>
+                    <small>{product.description}</small>
+                    <b>{money(product.price)}</b>
+                  </span>
                   {comboDrinkId === product.id && <Check size={17} />}
                 </button>
               ))}
@@ -954,7 +983,13 @@ function HomePage() {
 
       {cartOpen && (
         <div className="drawer-backdrop" onClick={() => setCartOpen(false)}>
-          <aside className="cart-drawer" onClick={(event) => event.stopPropagation()}>
+          <aside
+            className="cart-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Sacola e finalização do pedido"
+            onClick={(event) => event.stopPropagation()}
+          >
             <div className="drawer-header">
               <div>
                 <span>SEU PEDIDO</span>
