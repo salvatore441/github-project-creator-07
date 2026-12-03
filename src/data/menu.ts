@@ -67,35 +67,10 @@ type RawMenu = {
   }[];
 };
 
-const FALLBACK_IMAGES: Record<string, string> = {
-  burger: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=900&q=85",
-  hotdog: "https://images.unsplash.com/photo-1619740455993-9e612b1af08a?w=900&q=85",
-  pastel: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=900&q=85",
-  fries: "https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?w=900&q=85",
-  drink: "https://images.unsplash.com/photo-1581636625402-29b2a704ef13?w=900&q=85",
-  dessert: "https://images.unsplash.com/photo-1551024506-0lye9b2b4c3e?w=900&q=85",
-  default: "https://images.unsplash.com/photo-1544025162-d76694265947?w=900&q=85",
-};
+const FALLBACK_IMAGE = "/soberano-placeholder.svg";
 
-function fallbackImageFor(category: string, productName: string) {
-  const value = `${category} ${productName}`.toLocaleLowerCase("pt-BR");
-  if (value.includes("burguer") || value.includes("frango") || value.includes("sandu"))
-    return FALLBACK_IMAGES.burger;
-  if (value.includes("hot dog") || value.includes("dog")) return FALLBACK_IMAGES.hotdog;
-  if (value.includes("pastel")) return FALLBACK_IMAGES.pastel;
-  if (value.includes("batata") || value.includes("porção") || value.includes("salgado"))
-    return FALLBACK_IMAGES.fries;
-  if (
-    value.includes("bebida") ||
-    value.includes("refrigerante") ||
-    value.includes("suco") ||
-    value.includes("cerveja") ||
-    value.includes("energético")
-  )
-    return FALLBACK_IMAGES.drink;
-  if (value.includes("açai") || value.includes("chocolate") || value.includes("bala"))
-    return FALLBACK_IMAGES.dessert;
-  return FALLBACK_IMAGES.default;
+function fallbackImageFor() {
+  return FALLBACK_IMAGE;
 }
 
 export async function loadMenu(): Promise<{ categories: string[]; products: Product[] }> {
@@ -118,7 +93,7 @@ export async function loadMenu(): Promise<{ categories: string[]; products: Prod
       category: category.titulo.trim(),
       image: item.imagem_local
         ? `/${item.imagem_local.split("/").filter(Boolean).join("/")}`
-        : fallbackImageFor(category.titulo, item.titulo),
+        : fallbackImageFor(),
       available: item.disponivel !== false,
       customizations: (item.personalizacoes ?? []).map((group) => ({
         id: group.id,
