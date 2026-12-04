@@ -68,7 +68,8 @@ const matchesSearch = (product: Product, query: string) => {
     .split(/\s+/)
     .every((word) => {
       if (/^(barato|barata|economico|economica)$/.test(word)) return product.price <= 30;
-      if (/^(grande|reforcado|reforcada)$/.test(word)) return /duplo|super|dogao|top|triplo|grande/.test(text);
+      if (/^(grande|reforcado|reforcada)$/.test(word))
+        return /duplo|super|dogao|top|triplo|grande/.test(text);
       return text.includes(word);
     });
 };
@@ -400,12 +401,20 @@ function HomePage() {
     );
     cartSuggestions.push(...extras.slice(0, 3 - cartSuggestions.length));
   }
-  const heroProduct = products.find((product) => normalizeSearch(product.name) === "super salada soberano");
-  const modalComplements = customizingProduct && comboMains.some((product) => product.id === customizingProduct.id)
-    ? [comboSides.find((product) => !product.customizations.length), comboDrinks.find((product) => !product.customizations.length), extraProducts.find((product) => !product.customizations.length)]
-        .filter((product): product is Product => Boolean(product))
-    : [];
-  const chosenComplements = modalComplements.filter((product) => selectedComplements.includes(product.id));
+  const heroProduct = products.find(
+    (product) => normalizeSearch(product.name) === "super salada soberano",
+  );
+  const modalComplements =
+    customizingProduct && comboMains.some((product) => product.id === customizingProduct.id)
+      ? [
+          comboSides.find((product) => !product.customizations.length),
+          comboDrinks.find((product) => !product.customizations.length),
+          extraProducts.find((product) => !product.customizations.length),
+        ].filter((product): product is Product => Boolean(product))
+      : [];
+  const chosenComplements = modalComplements.filter((product) =>
+    selectedComplements.includes(product.id),
+  );
   const complementsTotal = chosenComplements.reduce((sum, product) => sum + product.price, 0);
 
   function scrollHunger(direction: -1 | 1) {
@@ -416,7 +425,9 @@ function HomePage() {
     if (!card) return;
     track.scrollBy({
       left: direction * (card.offsetWidth + gap),
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
     });
   }
 
@@ -431,7 +442,16 @@ function HomePage() {
           item.cartItemId === cartItemId ? { ...item, quantity: item.quantity + 1 } : item,
         );
       }
-      return [...current, { cartItemId, product, addons: [...addons], quantity: 1, ...(observation ? { observation } : {}) }];
+      return [
+        ...current,
+        {
+          cartItemId,
+          product,
+          addons: [...addons],
+          quantity: 1,
+          ...(observation ? { observation } : {}),
+        },
+      ];
     });
     setAddedMessage(`${product.name} adicionado ao pedido.`);
     setCartOpen(true);
@@ -986,8 +1006,22 @@ function HomePage() {
         <div className="hunger-navigation">
           <span aria-live="polite">{recommendations.length} opções encontradas</span>
           <div>
-            <button type="button" aria-label="Ver recomendações anteriores" onClick={() => scrollHunger(-1)} disabled={recommendations.length < 2}><ChevronLeft size={22} /></button>
-            <button type="button" aria-label="Ver próximas recomendações" onClick={() => scrollHunger(1)} disabled={recommendations.length < 2}><ChevronRight size={22} /></button>
+            <button
+              type="button"
+              aria-label="Ver recomendações anteriores"
+              onClick={() => scrollHunger(-1)}
+              disabled={recommendations.length < 2}
+            >
+              <ChevronLeft size={22} />
+            </button>
+            <button
+              type="button"
+              aria-label="Ver próximas recomendações"
+              onClick={() => scrollHunger(1)}
+              disabled={recommendations.length < 2}
+            >
+              <ChevronRight size={22} />
+            </button>
           </div>
         </div>
         <div className="hunger-results" ref={hungerTrackRef} aria-label="Recomendações de lanches">
@@ -1006,7 +1040,9 @@ function HomePage() {
                 <img src={product.image} alt="" loading="lazy" decoding="async" />
                 <span>
                   <strong>{product.name}</strong>
-                  {productBadge(product) && <small className="hunger-badge">{productBadge(product)}</small>}
+                  {productBadge(product) && (
+                    <small className="hunger-badge">{productBadge(product)}</small>
+                  )}
                   <b>{money(product.price)}</b>
                   <small>Ver detalhes</small>
                 </span>
@@ -1037,10 +1073,26 @@ function HomePage() {
         </div>
         <div className="combo-builder">
           <div className="combo-live-summary" aria-live="polite">
-            <div><strong>SEU COMBO</strong><span>{selectedComboProducts.length} de 3 itens escolhidos</span></div>
-            <div className="combo-live-names">{selectedComboProducts.length ? selectedComboProducts.map((product) => <span key={product.id}>{product.name}</span>) : <span>Escolha os seus favoritos abaixo</span>}</div>
+            <div>
+              <strong>SEU COMBO</strong>
+              <span>{selectedComboProducts.length} de 3 itens escolhidos</span>
+            </div>
+            <div className="combo-live-names">
+              {selectedComboProducts.length ? (
+                selectedComboProducts.map((product) => <span key={product.id}>{product.name}</span>)
+              ) : (
+                <span>Escolha os seus favoritos abaixo</span>
+              )}
+            </div>
             <strong>{money(comboTotal)}</strong>
-            <button type="button" className="button button-primary" disabled={selectedComboProducts.length !== 3} onClick={addComboToCart}>ADICIONAR <Plus size={16} /></button>
+            <button
+              type="button"
+              className="button button-primary"
+              disabled={selectedComboProducts.length !== 3}
+              onClick={addComboToCart}
+            >
+              ADICIONAR <Plus size={16} />
+            </button>
           </div>
           <div className="combo-choice-group">
             <div className="combo-choice-heading">
@@ -1275,7 +1327,9 @@ function HomePage() {
               >
                 <div className="product-image">
                   <img src={product.image} alt={product.name} loading="lazy" decoding="async" />
-                  {productBadge(product) && <span className="product-tag">{productBadge(product)}</span>}
+                  {productBadge(product) && (
+                    <span className="product-tag">{productBadge(product)}</span>
+                  )}
                   <button
                     type="button"
                     className="quick-add"
@@ -1513,7 +1567,9 @@ function HomePage() {
                   alt={customizingProduct.name}
                   decoding="async"
                   onLoad={(event) => setDetailImageWidth(event.currentTarget.naturalWidth)}
-                  style={detailImageWidth ? { maxWidth: Math.round(detailImageWidth * 1.5) } : undefined}
+                  style={
+                    detailImageWidth ? { maxWidth: Math.round(detailImageWidth * 1.5) } : undefined
+                  }
                 />
                 {customizingProduct.tag && (
                   <span className="product-tag">{customizingProduct.tag}</span>
@@ -1528,8 +1584,17 @@ function HomePage() {
                 </div>
                 <label className="item-observation">
                   <strong>Observação para este item (opcional)</strong>
-                  <textarea value={itemObservation} onChange={(event) => setItemObservation(event.target.value)} maxLength={ITEM_OBSERVATION_LIMIT} rows={3} placeholder="Ex.: sem cebola, molho à parte..." />
-                  <small>{itemObservation.length}/{ITEM_OBSERVATION_LIMIT} caracteres · A equipe confirmará o pedido.</small>
+                  <textarea
+                    value={itemObservation}
+                    onChange={(event) => setItemObservation(event.target.value)}
+                    maxLength={ITEM_OBSERVATION_LIMIT}
+                    rows={3}
+                    placeholder="Ex.: sem cebola, molho à parte..."
+                  />
+                  <small>
+                    {itemObservation.length}/{ITEM_OBSERVATION_LIMIT} caracteres · A equipe
+                    confirmará o pedido.
+                  </small>
                 </label>
                 {customizingProduct.customizations.length > 0 && (
                   <div className="product-detail-options">
@@ -1577,10 +1642,28 @@ function HomePage() {
                   <section className="modal-complements">
                     <strong>QUE TAL COMPLETAR SEU PEDIDO?</strong>
                     {modalComplements.map((product) => (
-                      <button key={product.id} type="button" aria-pressed={selectedComplements.includes(product.id)} onClick={() => setSelectedComplements((current) => current.includes(product.id) ? current.filter((id) => id !== product.id) : [...current, product.id])}>
+                      <button
+                        key={product.id}
+                        type="button"
+                        aria-pressed={selectedComplements.includes(product.id)}
+                        onClick={() =>
+                          setSelectedComplements((current) =>
+                            current.includes(product.id)
+                              ? current.filter((id) => id !== product.id)
+                              : [...current, product.id],
+                          )
+                        }
+                      >
                         <img src={product.image} alt="" loading="lazy" />
-                        <span>{product.name}<b>{money(product.price)}</b></span>
-                        {selectedComplements.includes(product.id) ? <Check size={18} /> : <Plus size={18} />}
+                        <span>
+                          {product.name}
+                          <b>{money(product.price)}</b>
+                        </span>
+                        {selectedComplements.includes(product.id) ? (
+                          <Check size={18} />
+                        ) : (
+                          <Plus size={18} />
+                        )}
                       </button>
                     ))}
                   </section>
@@ -1635,7 +1718,11 @@ function HomePage() {
                 <X />
               </button>
             </div>
-            {addedMessage && <div className="added-feedback" role="status"><Check size={18} /> {addedMessage}</div>}
+            {addedMessage && (
+              <div className="added-feedback" role="status">
+                <Check size={18} /> {addedMessage}
+              </div>
+            )}
             {cart.length === 0 ? (
               <div className="empty-cart">
                 <ShoppingBag size={38} />
@@ -1694,7 +1781,11 @@ function HomePage() {
                                   .join(" • ")}
                               </div>
                             )}
-                            {item.observation && <p className="cart-item-observation"><strong>Observação:</strong> {item.observation}</p>}
+                            {item.observation && (
+                              <p className="cart-item-observation">
+                                <strong>Observação:</strong> {item.observation}
+                              </p>
+                            )}
                             <div className="quantity">
                               <button
                                 type="button"
