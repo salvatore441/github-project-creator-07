@@ -80,10 +80,4 @@ await writeFile(outputPath, output, "utf8");
 const outputBytes = new TextEncoder().encode(output).length;
 const sourceBytes = new TextEncoder().encode(sourceContent).length;
 
-console.log(
-  "Cardápio otimizado: " +
-    outputBytes +
-    " bytes (origem: " +
-    sourceBytes +
-    " bytes).",
-);
+console.log("Cardápio otimizado: " + outputBytes + " bytes (origem: " + sourceBytes + " bytes).");

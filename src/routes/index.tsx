@@ -34,7 +34,7 @@ export const Route = createFileRoute("/")({
         name: "description",
         content:
           "Soberano Sandwiches. Hot dogs, hambúrgueres artesanais, pastéis, porções e bebidas " +
-            "em Mogi das Cruzes. Peça pelo WhatsApp.",
+          "em Mogi das Cruzes. Peça pelo WhatsApp.",
       },
       { property: "og:title", content: "Soberano Sandwiches — O melhor de Mogi" },
       { property: "og:description", content: "A experiência completa em cada mordida." },
@@ -330,9 +330,9 @@ function HomePage() {
             ? `\n   Opções: ${item.addons
                 .map(
                   (addon) =>
-                    `${addon.groupName}: ${addon.name}${addon.price > 0 ? ` (${money(
-                      addon.price,
-                    )})` : ""}`,
+                    `${addon.groupName}: ${addon.name}${
+                      addon.price > 0 ? ` (${money(addon.price)})` : ""
+                    }`,
                 )
                 .join("; ")}`
             : "";
@@ -404,10 +404,7 @@ function HomePage() {
             SOBERANO<span>SANDWICHES</span>
           </span>
         </a>
-        <nav
-          id="site-navigation"
-          className={mobileMenu ? "nav-links open" : "nav-links"}
-        >
+        <nav id="site-navigation" className={mobileMenu ? "nav-links open" : "nav-links"}>
           <a href="#cardapio" onClick={() => setMobileMenu(false)}>
             Cardápio
           </a>
@@ -508,12 +505,12 @@ function HomePage() {
       <section className="ticker" aria-label="Soberano Sandwiches">
         <div className="ticker-track">
           <span>
-            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL{" "}
-            <b>✦</b> A EXPERIÊNCIA COMPLETA <b>✦</b>
+            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b>
           </span>
           <span aria-hidden="true">
-            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL{" "}
-            <b>✦</b> A EXPERIÊNCIA COMPLETA <b>✦</b>
+            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b>
           </span>
         </div>
       </section>
@@ -1032,7 +1029,9 @@ function HomePage() {
                           <div className="cart-item-addons">
                             <strong>COMPOSIÇÃO DO COMBO</strong>
                             {item.comboProducts.map((product) => (
-                              <div key={product.id}>{product.name} — {money(product.price)}</div>
+                              <div key={product.id}>
+                                {product.name} — {money(product.price)}
+                              </div>
                             ))}
                           </div>
                         ) : null}
@@ -1086,18 +1085,21 @@ function HomePage() {
                         )
                         .slice(0, 2)
                         .map((product) => (
-                        <article key={product.id}>
-                          <img src={product.image} alt="" loading="lazy" />
-                          <span><b>{product.name}</b><small>{money(product.price)}</small></span>
-                          <button
-                            type="button"
-                            onClick={() => addToCart(product)}
-                            aria-label={`Adicionar ${product.name}`}
-                          >
-                            <Plus size={15} />
-                          </button>
-                        </article>
-                      ))}
+                          <article key={product.id}>
+                            <img src={product.image} alt="" loading="lazy" />
+                            <span>
+                              <b>{product.name}</b>
+                              <small>{money(product.price)}</small>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => addToCart(product)}
+                              aria-label={`Adicionar ${product.name}`}
+                            >
+                              <Plus size={15} />
+                            </button>
+                          </article>
+                        ))}
                     </div>
                   </section>
                 )}

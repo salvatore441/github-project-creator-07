@@ -172,9 +172,7 @@ describe("order helpers", () => {
         },
       ],
     });
-    const saved = JSON.stringify([
-      { product: { id: "burger-1" }, addons: [], quantity: 1 },
-    ]);
+    const saved = JSON.stringify([{ product: { id: "burger-1" }, addons: [], quantity: 1 }]);
 
     expect(restoreCart(saved, [current])).toEqual([]);
   });

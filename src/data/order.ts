@@ -46,9 +46,7 @@ export function parseCurrencyInput(raw: string): number | null {
     const position = value.lastIndexOf(separator);
     const decimalDigits = value.length - position - 1;
     normalized =
-      decimalDigits === 3
-        ? value.split(separator).join("")
-        : value.replace(separator, ".");
+      decimalDigits === 3 ? value.split(separator).join("") : value.replace(separator, ".");
   }
 
   const parsed = Number(normalized);
@@ -59,9 +57,7 @@ function resolveSavedAddons(product: Product, savedAddons: unknown): Addon[] | n
   if (!Array.isArray(savedAddons)) return null;
 
   const savedIds = savedAddons
-    .map((addon) =>
-      isRecord(addon) && typeof addon["id"] === "string" ? addon["id"] : null,
-    )
+    .map((addon) => (isRecord(addon) && typeof addon["id"] === "string" ? addon["id"] : null))
     .filter((id): id is string => id !== null);
 
   if (savedIds.length !== savedAddons.length || new Set(savedIds).size !== savedIds.length) {
@@ -110,9 +106,7 @@ export function restoreCart(serialized: string | null, products: Product[]): Car
 
       const comboProducts = savedComboProducts.map((savedProduct) => {
         if (!isRecord(savedProduct) || typeof savedProduct["id"] !== "string") return undefined;
-        return products.find(
-          (product) => product.id === savedProduct["id"] && product.available,
-        );
+        return products.find((product) => product.id === savedProduct["id"] && product.available);
       });
 
       if (comboProducts.some((product) => !product)) continue;
