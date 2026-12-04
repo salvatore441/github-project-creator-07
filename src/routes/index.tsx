@@ -4,6 +4,8 @@ import {
   ArrowLeft,
   ArrowRight,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Trash2,
   ArrowUpRight,
   Check,
@@ -65,6 +67,7 @@ function HomePage() {
   const [checkoutStep, setCheckoutStep] = useState<"cart" | "details">("cart");
   const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
   const cartDialogRef = useRef<HTMLElement>(null);
+  const featuredTrackRef = useRef<HTMLDivElement>(null);
   const modalTriggerRef = useRef<HTMLElement | null>(null);
   const checkoutHeadingRef = useRef<HTMLHeadingElement>(null);
   const cartHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -93,6 +96,8 @@ function HomePage() {
   const [paymentMethod, setPaymentMethod] = useState<"Pix" | "Dinheiro" | "Cartão">("Pix");
   const [changeFor, setChangeFor] = useState("");
   const [checkoutError, setCheckoutError] = useState("");
+  const [featuredPaused, setFeaturedPaused] = useState(false);
+  const [featuredIndex, setFeaturedIndex] = useState(0);
 
   useEffect(() => {
     if (!cartOpen && !customizingProduct) return;
@@ -144,14 +149,19 @@ function HomePage() {
 
     function trapFocus(event: KeyboardEvent) {
       if (event.key !== "Tab" || !dialog) return;
-      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
         'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]',
-      )).filter((element) => element.getClientRects().length > 0 && !element.closest("[inert]"));
+        ),
+      ).filter((element) => element.getClientRects().length > 0 && !element.closest("[inert]"));
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (!first || !last) return;
       const active = document.activeElement;
-      if (!dialog.contains(active) || (event.shiftKey && (active === first || !focusable.includes(active as HTMLElement)))) {
+      if (
+        !dialog.contains(active) ||
+        (event.shiftKey && (active === first || !focusable.includes(active as HTMLElement)))
+      ) {
         event.preventDefault();
         (event.shiftKey ? last : first).focus();
       } else if (!event.shiftKey && active === last) {
@@ -171,6 +181,12 @@ function HomePage() {
       // A sacola continua funcional mesmo se o navegador bloquear o armazenamento.
     }
   }, [cart, cartHydrated]);
+
+  useEffect(() => {
+    if (featuredPaused) return;
+    const timer = window.setInterval(() => scrollFeatured(1), 4200);
+    return () => window.clearInterval(timer);
+  }, [featuredPaused, products.length]);
 
   useEffect(() => {
     let active = true;
@@ -235,8 +251,12 @@ function HomePage() {
     /refrigerantes e sucos/i.test(product.category),
   );
   const featuredProducts = availableProducts
-    .filter((product) => /soberano especiais/i.test(product.category))
-    .slice(0, 4);
+    .filter(
+      (product) =>
+        /soberano especiais/i.test(product.category) ||
+        /top soberano burguer duplo especial/i.test(product.name),
+    )
+    .slice(0, 9);
   const selectedComboProducts = [
     comboMains.find((product) => product.id === comboMainId),
     comboSides.find((product) => product.id === comboSideId),
@@ -302,6 +322,26 @@ function HomePage() {
     setCustomizingProduct(product);
     setSelectedAddons([]);
     setCustomizationError("");
+  }
+
+  function scrollFeatured(direction: -1 | 1) {
+    const track = featuredTrackRef.current;
+    if (!track) return;
+    const firstCard = track.querySelector<HTMLElement>(".featured-card");
+    const step = (firstCard?.offsetWidth ?? 280) + 18;
+    const visibleCards = Math.max(1, Math.floor(track.clientWidth / step));
+    const maxIndex = Math.max(0, featuredProducts.length - visibleCards);
+    const currentIndex = Math.min(maxIndex, Math.round(track.scrollLeft / step));
+    const nextIndex =
+      direction === 1
+        ? currentIndex >= maxIndex
+          ? 0
+          : currentIndex + 1
+        : currentIndex <= 0
+          ? maxIndex
+          : currentIndex - 1;
+    setFeaturedIndex(nextIndex);
+    track.scrollTo({ left: nextIndex * step, behavior: "smooth" });
   }
 
   function toggleAddon(addon: Addon, groupMax: number) {
@@ -582,18 +622,36 @@ function HomePage() {
 
       <section className="ticker" aria-label="Soberano Sandwiches">
         <div className="ticker-track">
-          <span>            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
-            EXPERIÊNCIA COMPLETA <b>✦</b></span>
-          <span aria-hidden="true">            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
-            EXPERIÊNCIA COMPLETA <b>✦</b></span>
-          <span aria-hidden="true">            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
-            EXPERIÊNCIA COMPLETA <b>✦</b></span>
-          <span aria-hidden="true">            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
-            EXPERIÊNCIA COMPLETA <b>✦</b></span>
-          <span aria-hidden="true">            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
-            EXPERIÊNCIA COMPLETA <b>✦</b></span>
-          <span aria-hidden="true">            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
-            EXPERIÊNCIA COMPLETA <b>✦</b></span>
+          <span>
+            {" "}
+            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b>
+          </span>
+          <span aria-hidden="true">
+            {" "}
+            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b>
+          </span>
+          <span aria-hidden="true">
+            {" "}
+            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b>
+          </span>
+          <span aria-hidden="true">
+            {" "}
+            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b>
+          </span>
+          <span aria-hidden="true">
+            {" "}
+            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b>
+          </span>
+          <span aria-hidden="true">
+            {" "}
+            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b>
+          </span>
         </div>
       </section>
 
@@ -609,25 +667,80 @@ function HomePage() {
           </div>
           <p>Conheça alguns dos especiais da casa e escolha seu próximo favorito.</p>
         </div>
-        <div className="featured-grid">
+        <div
+          className="featured-carousel"
+          onMouseEnter={() => setFeaturedPaused(true)}
+          onMouseLeave={() => setFeaturedPaused(false)}
+          onFocusCapture={() => setFeaturedPaused(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setFeaturedPaused(false);
+          }}
+        >
+          <button
+            type="button"
+            className="featured-carousel-control is-previous"
+            onClick={() => scrollFeatured(-1)}
+            aria-label="Ver destaque anterior"
+          >
+            <ChevronLeft size={22} />
+          </button>
+          <div
+            className="featured-track"
+            ref={featuredTrackRef}
+            onScroll={(event) => {
+              const firstCard = event.currentTarget.querySelector<HTMLElement>(".featured-card");
+              const step = (firstCard?.offsetWidth ?? 280) + 18;
+              setFeaturedIndex(Math.round(event.currentTarget.scrollLeft / step));
+            }}
+          >
           {featuredProducts.map((product) => (
-            <article className="featured-card" key={product.id}>
+              <article
+                className="featured-card"
+                key={product.id}
+                onClick={() => openCustomizer(product)}
+              >
               <img src={product.image} alt={product.name} loading="lazy" />
               <div className="featured-card-copy">
                 <span>ESPECIAL DA CASA</span>
-                <h3>{product.name}</h3>
+                  <h3>
+                    <button
+                      type="button"
+                      className="featured-name-button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        openCustomizer(product);
+                      }}
+                    >
+                      {product.name}
+                    </button>
+                  </h3>
                 <strong>{money(product.price)}</strong>
                 <button
                   type="button"
-                  onClick={() =>
-                    product.customizations.length ? openCustomizer(product) : addToCart(product)
-                  }
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      product.customizations.length ? openCustomizer(product) : addToCart(product);
+                    }}
                 >
                   ADICIONAR AO PEDIDO <Plus size={14} />
                 </button>
               </div>
             </article>
           ))}
+        </div>
+          <button
+            type="button"
+            className="featured-carousel-control is-next"
+            onClick={() => scrollFeatured(1)}
+            aria-label="Ver próximo destaque"
+          >
+            <ChevronRight size={22} />
+          </button>
+          <div className="featured-carousel-status" aria-hidden="true">
+            {featuredProducts.map((product, index) => (
+              <span className={index === featuredIndex ? "active" : undefined} key={product.id} />
+            ))}
+          </div>
         </div>
       </section>
       <section className="combo-section section-wrap" id="monte-seu-combo">
@@ -821,18 +934,23 @@ function HomePage() {
         ) : (
           <div className="product-grid">
             {visibleProducts.map((product) => (
-              <article className="product-card" key={product.id}>
+              <article
+                className="product-card"
+                key={product.id}
+                onClick={() => openCustomizer(product)}
+              >
                 <div className="product-image">
                   <img src={product.image} alt={product.name} loading="lazy" />
                   {product.tag && <span className="product-tag">{product.tag}</span>}
                   <button
                     type="button"
                     className="quick-add"
-                    onClick={() =>
+                    onClick={(event) => {
+                      event.stopPropagation();
                       product.customizations.length > 0
                         ? openCustomizer(product)
-                        : addToCart(product)
-                    }
+                        : addToCart(product);
+                    }}
                     aria-label={`Adicionar ${product.name}`}
                     title={product.customizations.length > 0 ? "Personalizar" : "Adicionar rápido"}
                     disabled={!product.available}
@@ -843,7 +961,18 @@ function HomePage() {
                 <div className="product-info">
                   <div className="product-category">{product.category}</div>
                   <div className="product-title-row">
-                    <h3>{product.name}</h3>
+                    <h3>
+                      <button
+                        type="button"
+                        className="product-name-button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          openCustomizer(product);
+                        }}
+                      >
+                        {product.name}
+                      </button>
+                    </h3>
                     <strong>{money(product.price)}</strong>
                   </div>
                   <p>{product.description}</p>
@@ -851,11 +980,12 @@ function HomePage() {
                     <button
                       type="button"
                       className="add-link"
-                      onClick={() =>
+                      onClick={(event) => {
+                        event.stopPropagation();
                         product.customizations.length > 0
                           ? openCustomizer(product)
-                          : addToCart(product)
-                      }
+                          : addToCart(product);
+                      }}
                       disabled={!product.available}
                     >
                       {product.available ? (
@@ -867,7 +997,13 @@ function HomePage() {
                       )}
                     </button>
                     {product.customizations.length > 0 && product.available && (
-                      <button className="customize-link" onClick={() => openCustomizer(product)}>
+                      <button
+                        className="customize-link"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          openCustomizer(product);
+                        }}
+                      >
                         <SlidersHorizontal size={13} /> PERSONALIZAR
                       </button>
                     )}
@@ -999,15 +1135,10 @@ function HomePage() {
             className="addon-modal"
             role="dialog"
             aria-modal="true"
-            aria-label={`Personalizar ${customizingProduct.name}`}
+            aria-label={`Detalhes de ${customizingProduct.name}`}
             onClick={(event) => event.stopPropagation()}
           >
             <div className="addon-modal-header">
-              <div>
-                <span>PERSONALIZAR LANCHE</span>
-                <h3>{customizingProduct.name}</h3>
-                <p>{customizingProduct.description}</p>
-              </div>
               <button
                 className="close-drawer"
                 onClick={() => setCustomizingProduct(null)}
@@ -1016,6 +1147,22 @@ function HomePage() {
                 <X />
               </button>
             </div>
+            <div className="product-detail-layout">
+              <div className="product-detail-media">
+                <img src={customizingProduct.image} alt={customizingProduct.name} />
+                {customizingProduct.tag && (
+                  <span className="product-tag">{customizingProduct.tag}</span>
+                )}
+              </div>
+              <div className="product-detail-content">
+                <div className="product-detail-heading">
+                  <span>{customizingProduct.category}</span>
+                  <h3>{customizingProduct.name}</h3>
+                  <p>{customizingProduct.description || "Um dos sabores do cardápio Soberano."}</p>
+                  <strong>{money(customizingProduct.price)}</strong>
+                </div>
+                {customizingProduct.customizations.length > 0 && (
+                  <div className="product-detail-options">
             {customizingProduct.customizations.map((group) => (
               <section className="addon-group" key={group.id}>
                 <div className="addon-list-title">
@@ -1038,16 +1185,26 @@ function HomePage() {
                           className={active ? "addon-option active" : "addon-option"}
                           onClick={() => toggleAddon(option, group.max)}
                         >
-                          <span className="addon-check">{active && <Check size={12} />}</span>
+                                  <span className="addon-check">
+                                    {active && <Check size={12} />}
+                                  </span>
                           <span className="addon-name">{option.name}</span>
-                          <strong>{option.price > 0 ? money(option.price) : "Incluso"}</strong>
+                                  <strong>
+                                    {option.price > 0 ? money(option.price) : "Incluso"}
+                                  </strong>
                         </button>
                       );
                     })}
                 </div>
               </section>
             ))}
-            {customizationError && <p className="min-order-warning">{customizationError}</p>}
+                    {customizationError && (
+                      <p className="min-order-warning">{customizationError}</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
             <div className="addon-modal-footer">
               <div>
                 <span>Total do item</span>
@@ -1078,10 +1235,20 @@ function HomePage() {
           >
             <div className="drawer-header checkout-header">
               <div>
-                <span>SEU PEDIDO · {checkoutStep === "details" && cart.length > 0 ? "ETAPA 2 DE 2" : "ETAPA 1 DE 2"}</span>
-                <h2 ref={cartHeadingRef} tabIndex={-1}>Minha sacola <b>({count})</b></h2>
+                <span>
+                  SEU PEDIDO ·{" "}
+                  {checkoutStep === "details" && cart.length > 0 ? "ETAPA 2 DE 2" : "ETAPA 1 DE 2"}
+                </span>
+                <h2 ref={cartHeadingRef} tabIndex={-1}>
+                  Minha sacola <b>({count})</b>
+                </h2>
               </div>
-              <button type="button" className="close-drawer" onClick={closeCart} aria-label="Fechar sacola">
+              <button
+                type="button"
+                className="close-drawer"
+                onClick={closeCart}
+                aria-label="Fechar sacola"
+              >
                 <X />
               </button>
             </div>
@@ -1090,17 +1257,33 @@ function HomePage() {
                 <ShoppingBag size={38} />
                 <h3>Sua sacola está vazia.</h3>
                 <p>Tem coisa boa esperando por você.</p>
-                <button type="button" className="button button-primary" onClick={closeCart}>CONTINUAR COMPRANDO</button>
+                <button type="button" className="button button-primary" onClick={closeCart}>
+                  CONTINUAR COMPRANDO
+                </button>
               </div>
             ) : (
               <div className="checkout-layout">
                 {checkoutStep === "details" && (
-                  <button type="button" className="checkout-mobile-summary" aria-expanded={mobileSummaryOpen} aria-controls="checkout-cart-panel" onClick={() => setMobileSummaryOpen((open) => !open)}>
-                    <span><ShoppingBag size={18} /> {count} {count === 1 ? "item" : "itens"} · {mobileSummaryOpen ? "Ocultar sacola" : "Editar sacola"}</span>
-                    <strong>{money(total)}</strong><ChevronDown size={18} />
+                  <button
+                    type="button"
+                    className="checkout-mobile-summary"
+                    aria-expanded={mobileSummaryOpen}
+                    aria-controls="checkout-cart-panel"
+                    onClick={() => setMobileSummaryOpen((open) => !open)}
+                  >
+                    <span>
+                      <ShoppingBag size={18} /> {count} {count === 1 ? "item" : "itens"} ·{" "}
+                      {mobileSummaryOpen ? "Ocultar sacola" : "Editar sacola"}
+                    </span>
+                    <strong>{money(total)}</strong>
+                    <ChevronDown size={18} />
                   </button>
                 )}
-                <section className="checkout-cart-panel" id="checkout-cart-panel" aria-label="Revisar produtos">
+                <section
+                  className="checkout-cart-panel"
+                  id="checkout-cart-panel"
+                  aria-label="Revisar produtos"
+                >
                   <div className="checkout-cart-scroll">
                     <h3 className="checkout-panel-title">Seus produtos</h3>
                 <div className="cart-items">
@@ -1128,7 +1311,12 @@ function HomePage() {
                           </div>
                         )}
                         <div className="quantity">
-                          <button type="button" className="remove-cart-item" onClick={() => removeCartItem(item.cartItemId)} aria-label={`Remover ${item.product.name}`}>
+                              <button
+                                type="button"
+                                className="remove-cart-item"
+                                onClick={() => removeCartItem(item.cartItemId)}
+                                aria-label={`Remover ${item.product.name}`}
+                              >
                             <Trash2 size={16} />
                           </button>
                           <button
@@ -1165,7 +1353,9 @@ function HomePage() {
                     !cart.some(
                       (item) =>
                         item.product.id === product.id ||
-                        item.comboProducts?.some((comboProduct) => comboProduct.id === product.id),
+                            item.comboProducts?.some(
+                              (comboProduct) => comboProduct.id === product.id,
+                            ),
                     ),
                 ) && (
                   <section className="cart-suggestions" aria-label="Sugestões da casa">
@@ -1192,7 +1382,11 @@ function HomePage() {
                             </span>
                             <button
                               type="button"
-                              onClick={() => product.customizations.length ? openCustomizer(product) : addToCart(product)}
+                                  onClick={() =>
+                                    product.customizations.length
+                                      ? openCustomizer(product)
+                                      : addToCart(product)
+                                  }
                               aria-label={`Adicionar ${product.name}`}
                             >
                               <Plus size={15} />
@@ -1205,27 +1399,69 @@ function HomePage() {
                   </div>
                   <div className="checkout-footer checkout-cart-footer">
                     {belowMinOrder && (
-                      <p className="min-order-warning" role="status">Pedido mínimo de {money(MIN_ORDER_VALUE)}. Faltam {money(MIN_ORDER_VALUE - total)}.</p>
+                      <p className="min-order-warning" role="status">
+                        Pedido mínimo de {money(MIN_ORDER_VALUE)}. Faltam{" "}
+                        {money(MIN_ORDER_VALUE - total)}.
+                      </p>
                     )}
-                    <div className="cart-total"><span>Subtotal dos produtos</span><strong>{money(total)}</strong></div>
-                    <p className="checkout-note">Taxa de entrega, se houver, será confirmada pela equipe.</p>
+                    <div className="cart-total">
+                      <span>Subtotal dos produtos</span>
+                      <strong>{money(total)}</strong>
+                    </div>
+                    <p className="checkout-note">
+                      Taxa de entrega, se houver, será confirmada pela equipe.
+                    </p>
                     {checkoutStep === "cart" ? (
-                      <button type="button" className="button button-primary checkout-button" disabled={belowMinOrder} onClick={() => { setCheckoutStep("details"); setMobileSummaryOpen(false); setCheckoutError(""); }}>
+                      <button
+                        type="button"
+                        className="button button-primary checkout-button"
+                        disabled={belowMinOrder}
+                        onClick={() => {
+                          setCheckoutStep("details");
+                          setMobileSummaryOpen(false);
+                          setCheckoutError("");
+                        }}
+                      >
                         CONTINUAR <ArrowRight size={18} />
                       </button>
                     ) : (
-                      <button type="button" className="checkout-secondary" onClick={() => { setCheckoutStep("cart"); setMobileSummaryOpen(false); setCheckoutError(""); }}>
+                      <button
+                        type="button"
+                        className="checkout-secondary"
+                        onClick={() => {
+                          setCheckoutStep("cart");
+                          setMobileSummaryOpen(false);
+                          setCheckoutError("");
+                        }}
+                      >
                         <ArrowLeft size={16} /> Voltar à revisão
                       </button>
                     )}
-                    <button type="button" className="checkout-secondary" onClick={closeCart}>Continuar comprando</button>
+                    <button type="button" className="checkout-secondary" onClick={closeCart}>
+                      Continuar comprando
+                    </button>
                   </div>
                 </section>
                 {checkoutStep === "details" && (
-                  <section className="checkout-details-panel" aria-labelledby="checkout-details-heading">
+                  <section
+                    className="checkout-details-panel"
+                    aria-labelledby="checkout-details-heading"
+                  >
                     <div className="checkout-details-scroll">
-                      <button type="button" className="checkout-secondary checkout-back" onClick={() => { setCheckoutStep("cart"); setMobileSummaryOpen(false); setCheckoutError(""); }}><ArrowLeft size={16} /> Voltar à sacola</button>
-                      <h2 id="checkout-details-heading" ref={checkoutHeadingRef} tabIndex={-1}>Finalizar pedido</h2>
+                      <button
+                        type="button"
+                        className="checkout-secondary checkout-back"
+                        onClick={() => {
+                          setCheckoutStep("cart");
+                          setMobileSummaryOpen(false);
+                          setCheckoutError("");
+                        }}
+                      >
+                        <ArrowLeft size={16} /> Voltar à sacola
+                      </button>
+                      <h2 id="checkout-details-heading" ref={checkoutHeadingRef} tabIndex={-1}>
+                        Finalizar pedido
+                      </h2>
                 <div className="checkout-fields">
                   <h3>Seus dados</h3>
                   <label>
@@ -1335,13 +1571,31 @@ function HomePage() {
                 </div>
                     </div>
                     <div className="checkout-footer checkout-submit-footer">
-                      <div className="cart-total"><span>Subtotal dos produtos</span><strong>{money(total)}</strong></div>
-                      {belowMinOrder && <p className="min-order-warning" role="status">Faltam {money(MIN_ORDER_VALUE - total)} para o pedido mínimo.</p>}
-                      {checkoutError && <p className="checkout-error" role="alert">{checkoutError}</p>}
-                      <button type="button" className="button checkout-button checkout-whatsapp" onClick={sendOrder} disabled={belowMinOrder}>
+                      <div className="cart-total">
+                        <span>Subtotal dos produtos</span>
+                        <strong>{money(total)}</strong>
+                      </div>
+                      {belowMinOrder && (
+                        <p className="min-order-warning" role="status">
+                          Faltam {money(MIN_ORDER_VALUE - total)} para o pedido mínimo.
+                        </p>
+                      )}
+                      {checkoutError && (
+                        <p className="checkout-error" role="alert">
+                          {checkoutError}
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        className="button checkout-button checkout-whatsapp"
+                        onClick={sendOrder}
+                        disabled={belowMinOrder}
+                      >
                         ENVIAR PELO WHATSAPP <ArrowRight size={17} />
                       </button>
-                      <p className="checkout-note">A equipe confirmará os itens, valores, entrega e taxas pelo WhatsApp.</p>
+                      <p className="checkout-note">
+                        A equipe confirmará os itens, valores, entrega e taxas pelo WhatsApp.
+                      </p>
                     </div>
                   </section>
                 )}
