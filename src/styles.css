@@ -156,7 +156,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 #contato {
   scroll-margin-top: 104px;
 }
-
 @media (max-width: 620px) {
   #inicio,
   #cardapio,
@@ -250,4 +249,269 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 @media (prefers-reduced-motion: reduce) {
   .cart-drawer.soberano-checkout { transition: none; }
   .soberano-checkout .checkout-details-panel { animation: none; }
+}
+/* Carrossel de destaques e detalhes do produto */
+.featured-carousel {
+  position: relative;
+  margin-top: 34px;
+  padding-bottom: 25px;
+}
+.featured-track {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.featured-track::-webkit-scrollbar {
+  display: none;
+}
+.featured-track .featured-card {
+  flex: 0 0 calc((100% - 54px) / 4);
+  scroll-snap-align: start;
+  cursor: pointer;
+  transition:
+    transform 0.22s,
+    border-color 0.22s,
+    box-shadow 0.22s;
+}
+.featured-track .featured-card:hover {
+  transform: translateY(-4px);
+  border-color: #ffd52a66;
+  box-shadow: 0 16px 32px #0005;
+}
+.featured-card-copy .featured-name-button {
+  display: block;
+  width: 100%;
+  min-height: inherit;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-transform: inherit;
+}
+.featured-carousel-control {
+  position: absolute;
+  top: calc(50% - 36px);
+  z-index: 2;
+  width: 46px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff28;
+  background: #101010d9;
+  color: #fff;
+  box-shadow: 0 5px 24px #0007;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.2s;
+}
+.featured-carousel-control:hover {
+  background: var(--yellow);
+  color: #101010;
+  transform: scale(1.04);
+}
+.featured-carousel-control.is-previous {
+  left: -23px;
+}
+.featured-carousel-control.is-next {
+  right: -23px;
+}
+.featured-carousel-status {
+  display: flex;
+  gap: 5px;
+  width: min(460px, 72%);
+  margin: 18px auto 0;
+}
+.featured-carousel-status span {
+  height: 3px;
+  flex: 1;
+  background: #ffffff2c;
+  transition:
+    background 0.25s,
+    transform 0.25s;
+}
+.featured-carousel-status span.active {
+  background: var(--yellow);
+  transform: scaleY(1.5);
+}
+@media (max-width: 1000px) and (min-width: 761px) {
+  .featured-track .featured-card {
+    flex-basis: calc((100% - 36px) / 2.5);
+  }
+}
+.product-card {
+  cursor: pointer;
+  transition:
+    transform 0.22s,
+    box-shadow 0.22s;
+}
+.product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 13px 30px #211a1020;
+}
+.product-name-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-transform: inherit;
+}
+.addon-modal {
+  position: relative;
+  width: min(980px, 100%);
+  max-height: min(92vh, 760px);
+  padding: 0;
+  gap: 0;
+}
+.addon-modal-header {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 3;
+  padding: 0;
+  border: 0;
+}
+.addon-modal-header .close-drawer {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #d8d1c5;
+  background: #fffdf7;
+  color: #171512;
+  box-shadow: 0 4px 16px #17151224;
+}
+.product-detail-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(320px, 48%) minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+}
+.product-detail-media {
+  position: relative;
+  min-height: 430px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #eee8dc;
+}
+.product-detail-media img {
+  width: 100%;
+  height: 100%;
+  max-height: min(92vh, 760px);
+  object-fit: contain;
+  object-position: center;
+  background: #eee8dc;
+}
+.product-detail-content {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 38px 28px 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.product-detail-heading {
+  padding-right: 42px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #d8d1c5;
+}
+.product-detail-heading > span {
+  color: #8b8479;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.product-detail-heading h3 {
+  margin: 8px 0 12px;
+  font: 900 clamp(30px, 4vw, 46px)/0.95 "Barlow Condensed";
+  text-transform: uppercase;
+}
+.product-detail-heading p {
+  margin: 0 0 16px;
+  color: #625b51;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.product-detail-heading > strong {
+  color: var(--red);
+  font-size: 21px;
+}
+.product-detail-options {
+  display: grid;
+  gap: 18px;
+  padding-top: 20px;
+}
+.product-detail-options .addon-group {
+  display: grid;
+  gap: 10px;
+}
+.product-detail-options .addon-grid {
+  grid-template-columns: 1fr;
+  overflow: visible;
+}
+.addon-modal-footer {
+  padding: 16px 28px max(18px, env(safe-area-inset-bottom));
+  background: #fffdf7;
+  box-shadow: 0 -8px 24px #1715120d;
+}
+
+@media (max-width: 760px) {
+  .featured-track .featured-card {
+    flex-basis: min(78vw, 310px);
+  }
+  .featured-carousel-control {
+    top: calc(50% - 30px);
+    width: 40px;
+    height: 54px;
+  }
+  .featured-carousel-control.is-previous {
+    left: -10px;
+  }
+  .featured-carousel-control.is-next {
+    right: -10px;
+  }
+  .featured-carousel-status {
+    width: 86%;
+  }
+  .addon-modal {
+    width: min(520px, 100%);
+    max-height: calc(100dvh - 20px);
+  }
+  .product-detail-layout {
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+  .product-detail-media {
+    min-height: 0;
+    height: clamp(230px, 38vh, 360px);
+  }
+  .product-detail-media img {
+    max-height: none;
+  }
+  .product-detail-content {
+    overflow: visible;
+    padding: 24px 18px 18px;
+  }
+  .product-detail-heading {
+    padding-right: 38px;
+  }
+  .addon-modal-footer {
+    padding: 14px 18px max(16px, env(safe-area-inset-bottom));
+  }
 }
