@@ -238,7 +238,7 @@ function HomePage() {
       return;
     const timer = window.setInterval(() => {
       if (!document.hidden) scrollFeatured(1);
-    }, 4200);
+    }, 2600);
     return () => window.clearInterval(timer);
   }, [featuredAutoplay, featuredPaused, cartOpen, customizingProduct, scrollFeatured]);
 
@@ -816,7 +816,7 @@ function HomePage() {
                 key={product.id}
                 onClick={() => openCustomizer(product)}
               >
-                <img src={product.image} alt={product.name} loading="lazy" />
+                <img src={product.image} alt={product.name} decoding="async" />
                 <div className="featured-card-copy">
                   <span>ESPECIAL DA CASA</span>
                   <h3>
@@ -1198,7 +1198,7 @@ function HomePage() {
                 onClick={() => openCustomizer(product)}
               >
                 <div className="product-image">
-                  <img src={product.image} alt={product.name} loading="lazy" />
+                  <img src={product.image} alt={product.name} loading="lazy" decoding="async" />
                   {product.tag && <span className="product-tag">{product.tag}</span>}
                   <button
                     type="button"
