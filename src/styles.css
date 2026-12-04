@@ -696,3 +696,187 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
     width: min(100%, 240px);
   }
 }
+
+
+/* Refinamento visual e personalização do pedido */
+.hero-visual { display: block; overflow: hidden; }
+.hero-visual > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: 50% 58%;
+}
+.hero-visual:after { pointer-events: none; }
+.hunger-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  color: #e1d7c7;
+  font-size: 13px;
+}
+.hunger-navigation > div { display: flex; gap: 8px; }
+.hunger-navigation button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff50;
+  background: #101010;
+  color: #ffd52a;
+  border-radius: 5px;
+}
+.hunger-navigation button:disabled { opacity: .45; cursor: default; }
+.hunger-results {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 12px;
+  margin-top: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #080808 #665e50;
+}
+.hunger-results .hunger-product {
+  flex: 0 0 calc((100% - 42px) / 4);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.hunger-results .hunger-product > img {
+  width: 100%;
+  height: auto;
+  max-height: 240px;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}
+.hunger-badge {
+  align-self: flex-start;
+  padding: 4px 8px;
+  background: #ffd52a;
+  border-radius: 3px;
+  color: #171512 !important;
+}
+.combo-section .section-heading { justify-content: center; text-align: center; }
+.combo-section .section-heading .eyebrow { justify-content: center; }
+.combo-section .section-heading h2 em { color: #aa201e; }
+.combo-intro {
+  max-width: 760px;
+  margin: 24px auto 0;
+  padding: 20px;
+  text-align: center;
+  border: 1px solid #d4cbbb;
+  border-left: 5px solid #e51e2a;
+  background: #fffaf0;
+  color: #171512;
+}
+.combo-intro strong { display: block; font-size: clamp(19px, 2.4vw, 27px); font-weight: 900; }
+.combo-intro p { margin: 8px 0 4px; font-size: 16px; line-height: 1.5; font-weight: 700; }
+.combo-intro small { color: #4c463e; font-size: 13px; }
+.combo-live-summary {
+  position: sticky;
+  top: 86px;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  color: #fff8e9;
+  background: #171512;
+  border-bottom: 3px solid var(--yellow);
+}
+.combo-live-summary > div:first-child { display: grid; gap: 4px; flex-shrink: 0; }
+.combo-live-summary > div:first-child > span { font-size: 11px; }
+.combo-live-names { flex: 1; min-width: 0; display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; }
+.combo-live-names span { background: #ffffff15; padding: 5px 8px; border-radius: 3px; }
+.combo-live-summary > strong { color: var(--yellow); font-size: 20px; white-space: nowrap; }
+.combo-live-summary button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.category-bar { scrollbar-width: thin; scrollbar-color: #171512 #e0d7c8; }
+.category-bar::-webkit-scrollbar, .hunger-results::-webkit-scrollbar { height: 8px; }
+.category-bar::-webkit-scrollbar-track, .hunger-results::-webkit-scrollbar-track { background: #d9d0c0; border-radius: 8px; }
+.category-bar::-webkit-scrollbar-thumb, .hunger-results::-webkit-scrollbar-thumb { background: #171512; border-radius: 8px; }
+.menu-section .category-bar .category.active {
+  background: #171512;
+  color: #fff8e9;
+  border-color: #171512;
+  box-shadow: inset 0 -4px 0 var(--yellow);
+  font-weight: 900;
+}
+.product-detail-layout { grid-template-columns: minmax(0, 48%) minmax(0, 1fr); }
+.product-detail-media {
+  min-height: 0;
+  height: 100%;
+  padding: 16px;
+  background: #e9e3d8;
+}
+.product-detail-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(62dvh, 600px);
+  object-fit: contain;
+  object-position: center;
+  background: transparent;
+}
+.item-observation { display: grid; gap: 8px; margin: 20px 0; font-size: 14px; }
+.item-observation textarea {
+  min-height: 90px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #c6bdae;
+  background: white;
+  color: #171512;
+  border-radius: 4px;
+  resize: vertical;
+  font: inherit;
+}
+.item-observation small { font-size: 11px; color: #625a50; }
+.modal-complements { display: grid; gap: 8px; margin: 8px 0 20px; font-size: 12px; }
+.modal-complements button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 8px;
+  border: 1px solid #d4cbbb;
+  background: #fff;
+  color: #171512;
+  border-radius: 4px;
+}
+.modal-complements button[aria-pressed="true"] { border-color: var(--red); background: #fff0ec; }
+.modal-complements button img { width: 48px; height: 44px; object-fit: contain; flex-shrink: 0; }
+.modal-complements button span { flex: 1; display: grid; gap: 4px; }
+.modal-complements button b { color: #a51f24; }
+.cart-item-observation { grid-column: 1/-1; margin: 0; padding: 8px; border-left: 3px solid var(--red); background: #fff0d1; font-size: 12px; color: #171512; overflow-wrap: anywhere; white-space: pre-wrap; }
+.cart-item-observation strong { font: inherit; font-weight: 900; text-transform: none; }
+.added-feedback { display: flex; align-items: center; gap: 8px; background: #e9f3df; color: #234619; padding: 10px 16px; font-weight: 800; font-size: 13px; }
+#sua-fome, #cardapio, #monte-seu-combo, #contato { scroll-margin-top: 106px; }
+@media (max-width: 1000px) {
+  .hunger-results .hunger-product { flex-basis: calc((100% - 28px) / 3); }
+}
+@media (max-width: 760px) {
+  .hunger-results .hunger-product { flex-basis: min(72vw, 270px); }
+  .product-detail-layout { grid-template-columns: 1fr; }
+  .product-detail-media { height: auto; min-height: 180px; padding: 12px; }
+  .product-detail-media img { width: 100%; max-height: 34dvh; }
+  .combo-live-summary { flex-wrap: wrap; gap: 8px; }
+  .combo-live-names { order: 3; flex-basis: 100%; }
+  .combo-live-summary > strong { margin-left: auto; }
+}
+@media (max-width: 620px) {
+  .hero-visual > img { object-position: 50% 55%; }
+  .combo-live-summary { top: 70px; padding: 10px; }
+  .combo-live-summary button { padding: 10px; }
+  .combo-live-summary > strong { font-size: 16px; }
+  .combo-intro { padding: 16px; }
+  .combo-intro p { font-size: 14px; }
+  #sua-fome, #cardapio, #monte-seu-combo, #contato { scroll-margin-top: 88px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hunger-results { scroll-behavior: auto; }
+}
