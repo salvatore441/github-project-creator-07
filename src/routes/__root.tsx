@@ -108,7 +108,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:locale", content: "pt_BR" },
       { property: "og:site_name", content: "Soberano Sandwiches" },
       { name: "twitter:title", content: "Soberano Sandwiches — O melhor de Mogi" },
-      { name: "twitter:description", content: "Conheça o cardápio e monte seu pedido pelo WhatsApp." },
+      {
+        name: "twitter:description",
+        content: "Conheça o cardápio e monte seu pedido pelo WhatsApp.",
+      },
       ...getSocialPreview(),
     ],
     links: [
