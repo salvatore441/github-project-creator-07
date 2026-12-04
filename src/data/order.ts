@@ -6,6 +6,7 @@ export type CartItem = {
   addons: Addon[];
   comboProducts?: Product[];
   quantity: number;
+  observation?: string;
 };
 
 type UnknownRecord = Record<string, unknown>;
@@ -14,11 +15,24 @@ function isRecord(value: unknown): value is UnknownRecord {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export function buildCartItemId(productId: string, addons: Addon[]): string {
+export const ITEM_OBSERVATION_LIMIT = 300;
+
+export function normalizeItemObservation(value: unknown): string {
+  return typeof value === "string" ? value.trim().slice(0, ITEM_OBSERVATION_LIMIT) : "";
+}
+
+export function formatItemObservation(value: unknown): string {
+  const observation = normalizeItemObservation(value);
+  return observation ? "\n   Observação do item: " + observation.replace(/\s+/g, " ") : "";
+}
+
+export function buildCartItemId(productId: string, addons: Addon[], observation = ""): string {
   const addonIds = addons
     .map((addon) => addon.groupId + ":" + addon.id)
     .sort((a, b) => a.localeCompare(b));
-  return productId + ":" + addonIds.join(",");
+  const base = productId + ":" + addonIds.join(",");
+  const note = normalizeItemObservation(observation);
+  return note ? base + ":note:" + JSON.stringify(note) : base;
 }
 
 export function getUnitPrice(item: Pick<CartItem, "product" | "addons" | "comboProducts">): number {
@@ -149,8 +163,10 @@ export function restoreCart(serialized: string | null, products: Product[]): Car
     const addons = resolveSavedAddons(product, savedItem["addons"]);
     if (!addons) continue;
 
+    const observation = normalizeItemObservation(savedItem["observation"]);
     restored.push({
-      cartItemId: buildCartItemId(product.id, addons),
+      cartItemId: buildCartItemId(product.id, addons, observation),
+      ...(observation ? { observation } : {}),
       product,
       addons,
       quantity: quantity as number,
