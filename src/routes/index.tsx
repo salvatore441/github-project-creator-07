@@ -1,7 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
+  ArrowLeft,
   ArrowRight,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Trash2,
   ArrowUpRight,
   Check,
   Clock3,
@@ -18,6 +23,13 @@ import {
   X,
 } from "lucide-react";
 import { loadMenu, MIN_ORDER_VALUE, type Addon, type Product } from "@/data/menu";
+import {
+  buildCartItemId,
+  getUnitPrice,
+  parseCurrencyInput,
+  restoreCart,
+  type CartItem,
+} from "@/data/order";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -26,7 +38,8 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Soberano Sandwiches. Hot dogs, hambúrgueres artesanais, pastéis, porções e bebidas em Mogi das Cruzes. Peça pelo WhatsApp.",
+          "Soberano Sandwiches. Hot dogs, hambúrgueres artesanais, pastéis, porções e bebidas " +
+          "em Mogi das Cruzes. Peça pelo WhatsApp.",
       },
       { property: "og:title", content: "Soberano Sandwiches — O melhor de Mogi" },
       { property: "og:description", content: "A experiência completa em cada mordida." },
@@ -35,32 +48,11 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-type CartItem = {
-  cartItemId: string;
-  product: Product;
-  addons: Addon[];
-  comboProducts?: Product[];
-  quantity: number;
-};
-
 const money = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const whatsapp = "5511974236649";
-
-function buildCartItemId(productId: string, addons: Addon[]) {
-  const addonIds = addons
-    .map((a) => a.id)
-    .sort((a, b) => a.localeCompare(b))
-    .join(",");
-  return `${productId}:${addonIds}`;
-}
-
-function getUnitPrice(item: { product: Product; addons: Addon[]; comboProducts?: Product[] }) {
-  if (item.comboProducts?.length) {
-    return item.comboProducts.reduce((sum, product) => sum + product.price, 0);
-  }
-  return item.product.price + item.addons.reduce((sum, addon) => sum + addon.price, 0);
-}
+const comboMainCategoryPattern =
+  /soberano burguer|soberano frango|soberano especiais|burguer\/ frango duplos|hot dogs e porções/i;
 
 function HomePage() {
   const [category, setCategory] = useState("Todos");
@@ -72,6 +64,20 @@ function HomePage() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartHydrated, setCartHydrated] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+  const [checkoutStep, setCheckoutStep] = useState<"cart" | "details">("cart");
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
+  const cartDialogRef = useRef<HTMLElement>(null);
+  const featuredTrackRef = useRef<HTMLDivElement>(null);
+  const modalTriggerRef = useRef<HTMLElement | null>(null);
+  const checkoutHeadingRef = useRef<HTMLHeadingElement>(null);
+  const cartHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  function closeCart() {
+    setCartOpen(false);
+    setCheckoutStep("cart");
+    setMobileSummaryOpen(false);
+    setCheckoutError("");
+  }
   const [mobileMenu, setMobileMenu] = useState(false);
   const [notes, setNotes] = useState("");
   const [customizingProduct, setCustomizingProduct] = useState<Product | null>(null);
@@ -90,20 +96,82 @@ function HomePage() {
   const [paymentMethod, setPaymentMethod] = useState<"Pix" | "Dinheiro" | "Cartão">("Pix");
   const [changeFor, setChangeFor] = useState("");
   const [checkoutError, setCheckoutError] = useState("");
+  const [featuredPaused, setFeaturedPaused] = useState(false);
+  const [featuredIndex, setFeaturedIndex] = useState(0);
 
   useEffect(() => {
-    try {
-      const savedCart = window.localStorage.getItem("soberano-cart-v1");
-      if (savedCart) {
-        const parsed = JSON.parse(savedCart) as CartItem[];
-        if (Array.isArray(parsed)) setCart(parsed);
+    if (!cartOpen && !customizingProduct) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (customizingProduct) {
+          setCustomizingProduct(null);
+        } else {
+          setCartOpen(false);
+          setCheckoutStep("cart");
+          setMobileSummaryOpen(false);
+          setCheckoutError("");
+        }
       }
-    } catch {
-      window.localStorage.removeItem("soberano-cart-v1");
-    } finally {
-      setCartHydrated(true);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [cartOpen, customizingProduct]);
+
+  const anyDialogOpen = cartOpen || Boolean(customizingProduct);
+
+  useEffect(() => {
+    if (!anyDialogOpen) return;
+    const active = document.activeElement;
+    modalTriggerRef.current = active instanceof HTMLElement ? active : null;
+    return () => {
+      const trigger = modalTriggerRef.current;
+      if (trigger?.isConnected) trigger.focus();
+    };
+  }, [anyDialogOpen]);
+
+  useEffect(() => {
+    if (!cartOpen && !customizingProduct) return;
+    const dialog = customizingProduct
+      ? document.querySelector<HTMLElement>(".addon-modal")
+      : cartDialogRef.current;
+    if (!dialog) return;
+    if (customizingProduct) dialog.querySelector<HTMLElement>(".close-drawer")?.focus();
+    else if (checkoutStep === "details") checkoutHeadingRef.current?.focus();
+    else cartHeadingRef.current?.focus();
+
+    function trapFocus(event: KeyboardEvent) {
+      if (event.key !== "Tab" || !dialog) return;
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]',
+        ),
+      ).filter((element) => element.getClientRects().length > 0 && !element.closest("[inert]"));
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      const active = document.activeElement;
+      if (
+        !dialog.contains(active) ||
+        (event.shiftKey && (active === first || !focusable.includes(active as HTMLElement)))
+      ) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
     }
-  }, []);
+    document.addEventListener("keydown", trapFocus);
+    return () => document.removeEventListener("keydown", trapFocus);
+  }, [cartOpen, customizingProduct, checkoutStep]);
 
   useEffect(() => {
     if (!cartHydrated) return;
@@ -115,12 +183,24 @@ function HomePage() {
   }, [cart, cartHydrated]);
 
   useEffect(() => {
+    if (featuredPaused) return;
+    const timer = window.setInterval(() => scrollFeatured(1), 4200);
+    return () => window.clearInterval(timer);
+  }, [featuredPaused, products.length]);
+
+  useEffect(() => {
     let active = true;
     loadMenu()
       .then((menu) => {
         if (!active) return;
         setCategories(menu.categories);
         setProducts(menu.products);
+        try {
+          setCart(restoreCart(window.localStorage.getItem("soberano-cart-v1"), menu.products));
+        } catch {
+          setCart([]);
+        }
+        setCartHydrated(true);
         setMenuError("");
       })
       .catch((error: unknown) => {
@@ -149,16 +229,20 @@ function HomePage() {
     });
   }, [category, search, products]);
 
+  useEffect(() => {
+    if (cart.length === 0 && checkoutStep === "details") {
+      setCheckoutStep("cart");
+      setMobileSummaryOpen(false);
+      setCheckoutError("");
+    }
+  }, [cart.length, checkoutStep]);
+
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
   const total = cart.reduce((sum, item) => sum + getUnitPrice(item) * item.quantity, 0);
   const belowMinOrder = total < MIN_ORDER_VALUE;
   const availableProducts = products.filter((product) => product.available);
   const comboMains = availableProducts
-    .filter((product) =>
-      /soberano burguer|soberano frango|soberano especiais|burguer\/ frango duplos|hot dogs e porções/i.test(
-        product.category,
-      ),
-    )
+    .filter((product) => comboMainCategoryPattern.test(product.category))
     .filter((product) => !/porção|porçao|batata|cebola empanada/i.test(product.name));
   const comboSides = availableProducts.filter((product) =>
     /porção|porçao|batata frita|cebola empanada/i.test(product.name),
@@ -167,8 +251,12 @@ function HomePage() {
     /refrigerantes e sucos/i.test(product.category),
   );
   const featuredProducts = availableProducts
-    .filter((product) => /soberano especiais/i.test(product.category))
-    .slice(0, 4);
+    .filter(
+      (product) =>
+        /soberano especiais/i.test(product.category) ||
+        /top soberano burguer duplo especial/i.test(product.name),
+    )
+    .slice(0, 9);
   const selectedComboProducts = [
     comboMains.find((product) => product.id === comboMainId),
     comboSides.find((product) => product.id === comboSideId),
@@ -236,6 +324,26 @@ function HomePage() {
     setCustomizationError("");
   }
 
+  function scrollFeatured(direction: -1 | 1) {
+    const track = featuredTrackRef.current;
+    if (!track) return;
+    const firstCard = track.querySelector<HTMLElement>(".featured-card");
+    const step = (firstCard?.offsetWidth ?? 280) + 18;
+    const visibleCards = Math.max(1, Math.floor(track.clientWidth / step));
+    const maxIndex = Math.max(0, featuredProducts.length - visibleCards);
+    const currentIndex = Math.min(maxIndex, Math.round(track.scrollLeft / step));
+    const nextIndex =
+      direction === 1
+        ? currentIndex >= maxIndex
+          ? 0
+          : currentIndex + 1
+        : currentIndex <= 0
+          ? maxIndex
+          : currentIndex - 1;
+    setFeaturedIndex(nextIndex);
+    track.scrollTo({ left: nextIndex * step, behavior: "smooth" });
+  }
+
   function toggleAddon(addon: Addon, groupMax: number) {
     setCustomizationError("");
     setSelectedAddons((current) => {
@@ -278,6 +386,11 @@ function HomePage() {
     );
   }
 
+  function removeCartItem(cartItemId: string) {
+    setCart((current) => current.filter((item) => item.cartItemId !== cartItemId));
+    setCheckoutError("");
+  }
+
   function sendOrder() {
     setCheckoutError("");
 
@@ -288,7 +401,9 @@ function HomePage() {
 
     if (belowMinOrder) {
       setCheckoutError(
-        `O pedido mínimo é ${money(MIN_ORDER_VALUE)}. Adicione mais ${money(MIN_ORDER_VALUE - total)} para continuar.`,
+        `O pedido mínimo é ${money(MIN_ORDER_VALUE)}. Adicione mais ${money(
+          MIN_ORDER_VALUE - total,
+        )} para continuar.`,
       );
       return;
     }
@@ -310,8 +425,8 @@ function HomePage() {
     }
 
     if (paymentMethod === "Dinheiro" && changeFor.trim()) {
-      const changeAmount = Number(changeFor.trim().replace(/\./g, "").replace(",", "."));
-      if (!Number.isFinite(changeAmount) || changeAmount < total) {
+      const changeAmount = parseCurrencyInput(changeFor);
+      if (changeAmount === null || changeAmount < total) {
         setCheckoutError(
           "O valor informado para troco precisa ser válido e igual ou maior que o total do pedido.",
         );
@@ -330,24 +445,58 @@ function HomePage() {
         const unitPrice = getUnitPrice(item);
         const addonsText =
           item.addons.length > 0
-            ? `\n   Opções: ${item.addons.map((a) => `${a.groupName}: ${a.name}${a.price > 0 ? ` (${money(a.price)})` : ""}`).join("; ")}`
+            ? `\n   Opções: ${item.addons
+                .map(
+                  (addon) =>
+                    `${addon.groupName}: ${addon.name}${
+                      addon.price > 0 ? ` (${money(addon.price)})` : ""
+                    }`,
+                )
+                .join("; ")}`
             : "";
         const comboDetails = item.comboProducts?.length
-          ? `\\n   Combo: ${item.comboProducts.map((product) => `${product.name} (${money(product.price)})`).join(" + ")}`
+          ? `\n   Combo: ${item.comboProducts
+              .map((product) => `${product.name} (${money(product.price)})`)
+              .join(" + ")}`
           : "";
-        return `${item.quantity}x ${item.product.name} — ${money(unitPrice * item.quantity)}${comboDetails}${addonsText}`;
+        return `${item.quantity}x ${item.product.name} — ${money(
+          unitPrice * item.quantity,
+        )}${comboDetails}${addonsText}`;
       })
       .join("\n");
     const fulfillmentText =
       fulfillment === "delivery"
-        ? `Entrega: ${deliveryAddress}, ${deliveryNumber} — ${deliveryNeighborhood}${deliveryComplement.trim() ? ` — Complemento: ${deliveryComplement.trim()}` : ""}`
+        ? [
+            `Entrega: ${deliveryAddress}, ${deliveryNumber} — ${deliveryNeighborhood}`,
+            deliveryComplement.trim() ? `Complemento: ${deliveryComplement.trim()}` : "",
+          ]
+            .filter(Boolean)
+            .join(" — ")
         : "Retirada no estabelecimento";
+    const changeAmount = parseCurrencyInput(changeFor);
     const paymentText =
-      paymentMethod === "Dinheiro" && changeFor.trim()
-        ? `Dinheiro (troco para R$ ${changeFor.trim()})`
+      paymentMethod === "Dinheiro" && changeAmount !== null
+        ? `Dinheiro (troco para ${money(changeAmount)})`
         : paymentMethod;
     const message = encodeURIComponent(
-      `Olá, Soberano! Quero solicitar este pedido:\n\nCliente: ${customerName.trim()}\nTelefone: ${customerPhone.trim()}\nModalidade: ${fulfillmentText}\nPagamento pretendido: ${paymentText}\n\nITENS:\n${lines}\n\nTotal calculado no site: ${money(total)}\nObservações: ${notes || "Nenhuma"}\n\nAguardo a confirmação da disponibilidade, taxa/tempo de entrega e valor final pela equipe. Ainda não considero o pedido confirmado.`,
+      [
+        "Olá, Soberano! Quero solicitar este pedido:",
+        "",
+        `Cliente: ${customerName.trim()}`,
+        `Telefone: ${customerPhone.trim()}`,
+        `Modalidade: ${fulfillmentText}`,
+        `Pagamento pretendido: ${paymentText}`,
+        "",
+        "ITENS:",
+        lines,
+        "",
+        `Total calculado no site: ${money(total)}`,
+        `Observações: ${notes.trim() || "Nenhuma"}`,
+        "",
+        "Aguardo a confirmação da disponibilidade, taxa/tempo de entrega " +
+          "e valor final pela equipe.",
+        "Ainda não considero o pedido confirmado.",
+      ].join("\n"),
     );
     window.open(`https://wa.me/${whatsapp}?text=${message}`, "_blank", "noopener,noreferrer");
   }
@@ -373,7 +522,7 @@ function HomePage() {
             SOBERANO<span>SANDWICHES</span>
           </span>
         </a>
-        <nav className={mobileMenu ? "nav-links open" : "nav-links"}>
+        <nav id="site-navigation" className={mobileMenu ? "nav-links open" : "nav-links"}>
           <a href="#cardapio" onClick={() => setMobileMenu(false)}>
             Cardápio
           </a>
@@ -396,7 +545,12 @@ function HomePage() {
           >
             <Phone size={15} /> Peça pelo WhatsApp
           </a>
-          <button className="cart-button" onClick={() => setCartOpen(true)}>
+          <button
+            className="cart-button"
+            onClick={() => setCartOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={cartOpen}
+          >
             <ShoppingBag size={17} />
             <span>Meu pedido</span>
             <b>{count}</b>
@@ -404,7 +558,9 @@ function HomePage() {
           <button
             className="mobile-toggle"
             onClick={() => setMobileMenu(!mobileMenu)}
-            aria-label="Abrir menu"
+            aria-label={mobileMenu ? "Fechar menu" : "Abrir menu"}
+            aria-expanded={mobileMenu}
+            aria-controls="site-navigation"
           >
             {mobileMenu ? <X /> : <Menu />}
           </button>
@@ -467,12 +623,34 @@ function HomePage() {
       <section className="ticker" aria-label="Soberano Sandwiches">
         <div className="ticker-track">
           <span>
-            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL{" "}
-            <b>✦</b> A EXPERIÊNCIA COMPLETA <b>✦</b>
+            {" "}
+            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b>
           </span>
           <span aria-hidden="true">
-            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL{" "}
-            <b>✦</b> A EXPERIÊNCIA COMPLETA <b>✦</b>
+            {" "}
+            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b>
+          </span>
+          <span aria-hidden="true">
+            {" "}
+            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b>
+          </span>
+          <span aria-hidden="true">
+            {" "}
+            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b>
+          </span>
+          <span aria-hidden="true">
+            {" "}
+            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b>
+          </span>
+          <span aria-hidden="true">
+            {" "}
+            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b>
           </span>
         </div>
       </section>
@@ -489,25 +667,80 @@ function HomePage() {
           </div>
           <p>Conheça alguns dos especiais da casa e escolha seu próximo favorito.</p>
         </div>
-        <div className="featured-grid">
+        <div
+          className="featured-carousel"
+          onMouseEnter={() => setFeaturedPaused(true)}
+          onMouseLeave={() => setFeaturedPaused(false)}
+          onFocusCapture={() => setFeaturedPaused(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setFeaturedPaused(false);
+          }}
+        >
+          <button
+            type="button"
+            className="featured-carousel-control is-previous"
+            onClick={() => scrollFeatured(-1)}
+            aria-label="Ver destaque anterior"
+          >
+            <ChevronLeft size={22} />
+          </button>
+          <div
+            className="featured-track"
+            ref={featuredTrackRef}
+            onScroll={(event) => {
+              const firstCard = event.currentTarget.querySelector<HTMLElement>(".featured-card");
+              const step = (firstCard?.offsetWidth ?? 280) + 18;
+              setFeaturedIndex(Math.round(event.currentTarget.scrollLeft / step));
+            }}
+          >
           {featuredProducts.map((product) => (
-            <article className="featured-card" key={product.id}>
+              <article
+                className="featured-card"
+                key={product.id}
+                onClick={() => openCustomizer(product)}
+              >
               <img src={product.image} alt={product.name} loading="lazy" />
               <div className="featured-card-copy">
                 <span>ESPECIAL DA CASA</span>
-                <h3>{product.name}</h3>
+                  <h3>
+                    <button
+                      type="button"
+                      className="featured-name-button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        openCustomizer(product);
+                      }}
+                    >
+                      {product.name}
+                    </button>
+                  </h3>
                 <strong>{money(product.price)}</strong>
                 <button
                   type="button"
-                  onClick={() =>
-                    product.customizations.length ? openCustomizer(product) : addToCart(product)
-                  }
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      product.customizations.length ? openCustomizer(product) : addToCart(product);
+                    }}
                 >
                   ADICIONAR AO PEDIDO <Plus size={14} />
                 </button>
               </div>
             </article>
           ))}
+        </div>
+          <button
+            type="button"
+            className="featured-carousel-control is-next"
+            onClick={() => scrollFeatured(1)}
+            aria-label="Ver próximo destaque"
+          >
+            <ChevronRight size={22} />
+          </button>
+          <div className="featured-carousel-status" aria-hidden="true">
+            {featuredProducts.map((product, index) => (
+              <span className={index === featuredIndex ? "active" : undefined} key={product.id} />
+            ))}
+          </div>
         </div>
       </section>
       <section className="combo-section section-wrap" id="monte-seu-combo">
@@ -527,36 +760,75 @@ function HomePage() {
         </div>
         <div className="combo-builder">
           <div className="combo-choice-group">
-            <div className="combo-choice-heading"><strong>1. ESCOLHA SEU LANCHE</strong><span>{comboMains.length} opções</span></div>
+            <div className="combo-choice-heading">
+              <strong>1. ESCOLHA SEU LANCHE</strong>
+              <span>{comboMains.length} opções</span>
+            </div>
             <div className="combo-option-list">
               {comboMains.map((product) => (
-                <button type="button" key={product.id} className={comboMainId === product.id ? "combo-option active" : "combo-option"} onClick={() => setComboMainId(product.id)} aria-pressed={comboMainId === product.id}>
+                <button
+                  type="button"
+                  key={product.id}
+                  className={comboMainId === product.id ? "combo-option active" : "combo-option"}
+                  onClick={() => setComboMainId(product.id)}
+                  aria-pressed={comboMainId === product.id}
+                >
                   <img src={product.image} alt="" loading="lazy" />
-                  <span><strong>{product.name}</strong><small>{product.description}</small><b>{money(product.price)}</b></span>
+                  <span>
+                    <strong>{product.name}</strong>
+                    <small>{product.description}</small>
+                    <b>{money(product.price)}</b>
+                  </span>
                   {comboMainId === product.id && <Check size={17} />}
                 </button>
               ))}
             </div>
           </div>
           <div className="combo-choice-group">
-            <div className="combo-choice-heading"><strong>2. ESCOLHA UM ACOMPANHAMENTO</strong><span>{comboSides.length} opções</span></div>
+            <div className="combo-choice-heading">
+              <strong>2. ESCOLHA UM ACOMPANHAMENTO</strong>
+              <span>{comboSides.length} opções</span>
+            </div>
             <div className="combo-option-list">
               {comboSides.map((product) => (
-                <button type="button" key={product.id} className={comboSideId === product.id ? "combo-option active" : "combo-option"} onClick={() => setComboSideId(product.id)} aria-pressed={comboSideId === product.id}>
+                <button
+                  type="button"
+                  key={product.id}
+                  className={comboSideId === product.id ? "combo-option active" : "combo-option"}
+                  onClick={() => setComboSideId(product.id)}
+                  aria-pressed={comboSideId === product.id}
+                >
                   <img src={product.image} alt="" loading="lazy" />
-                  <span><strong>{product.name}</strong><small>{product.description}</small><b>{money(product.price)}</b></span>
+                  <span>
+                    <strong>{product.name}</strong>
+                    <small>{product.description}</small>
+                    <b>{money(product.price)}</b>
+                  </span>
                   {comboSideId === product.id && <Check size={17} />}
                 </button>
               ))}
             </div>
           </div>
           <div className="combo-choice-group">
-            <div className="combo-choice-heading"><strong>3. ESCOLHA UMA BEBIDA</strong><span>{comboDrinks.length} opções</span></div>
+            <div className="combo-choice-heading">
+              <strong>3. ESCOLHA UMA BEBIDA</strong>
+              <span>{comboDrinks.length} opções</span>
+            </div>
             <div className="combo-option-list">
               {comboDrinks.map((product) => (
-                <button type="button" key={product.id} className={comboDrinkId === product.id ? "combo-option active" : "combo-option"} onClick={() => setComboDrinkId(product.id)} aria-pressed={comboDrinkId === product.id}>
+                <button
+                  type="button"
+                  key={product.id}
+                  className={comboDrinkId === product.id ? "combo-option active" : "combo-option"}
+                  onClick={() => setComboDrinkId(product.id)}
+                  aria-pressed={comboDrinkId === product.id}
+                >
                   <img src={product.image} alt="" loading="lazy" />
-                  <span><strong>{product.name}</strong><small>{product.description}</small><b>{money(product.price)}</b></span>
+                  <span>
+                    <strong>{product.name}</strong>
+                    <small>{product.description}</small>
+                    <b>{money(product.price)}</b>
+                  </span>
                   {comboDrinkId === product.id && <Check size={17} />}
                 </button>
               ))}
@@ -662,18 +934,23 @@ function HomePage() {
         ) : (
           <div className="product-grid">
             {visibleProducts.map((product) => (
-              <article className="product-card" key={product.id}>
+              <article
+                className="product-card"
+                key={product.id}
+                onClick={() => openCustomizer(product)}
+              >
                 <div className="product-image">
                   <img src={product.image} alt={product.name} loading="lazy" />
                   {product.tag && <span className="product-tag">{product.tag}</span>}
                   <button
                     type="button"
                     className="quick-add"
-                    onClick={() =>
+                    onClick={(event) => {
+                      event.stopPropagation();
                       product.customizations.length > 0
                         ? openCustomizer(product)
-                        : addToCart(product)
-                    }
+                        : addToCart(product);
+                    }}
                     aria-label={`Adicionar ${product.name}`}
                     title={product.customizations.length > 0 ? "Personalizar" : "Adicionar rápido"}
                     disabled={!product.available}
@@ -684,7 +961,18 @@ function HomePage() {
                 <div className="product-info">
                   <div className="product-category">{product.category}</div>
                   <div className="product-title-row">
-                    <h3>{product.name}</h3>
+                    <h3>
+                      <button
+                        type="button"
+                        className="product-name-button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          openCustomizer(product);
+                        }}
+                      >
+                        {product.name}
+                      </button>
+                    </h3>
                     <strong>{money(product.price)}</strong>
                   </div>
                   <p>{product.description}</p>
@@ -692,11 +980,12 @@ function HomePage() {
                     <button
                       type="button"
                       className="add-link"
-                      onClick={() =>
+                      onClick={(event) => {
+                        event.stopPropagation();
                         product.customizations.length > 0
                           ? openCustomizer(product)
-                          : addToCart(product)
-                      }
+                          : addToCart(product);
+                      }}
                       disabled={!product.available}
                     >
                       {product.available ? (
@@ -708,7 +997,13 @@ function HomePage() {
                       )}
                     </button>
                     {product.customizations.length > 0 && product.available && (
-                      <button className="customize-link" onClick={() => openCustomizer(product)}>
+                      <button
+                        className="customize-link"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          openCustomizer(product);
+                        }}
+                      >
                         <SlidersHorizontal size={13} /> PERSONALIZAR
                       </button>
                     )}
@@ -840,15 +1135,10 @@ function HomePage() {
             className="addon-modal"
             role="dialog"
             aria-modal="true"
-            aria-label={`Personalizar ${customizingProduct.name}`}
+            aria-label={`Detalhes de ${customizingProduct.name}`}
             onClick={(event) => event.stopPropagation()}
           >
             <div className="addon-modal-header">
-              <div>
-                <span>PERSONALIZAR LANCHE</span>
-                <h3>{customizingProduct.name}</h3>
-                <p>{customizingProduct.description}</p>
-              </div>
               <button
                 className="close-drawer"
                 onClick={() => setCustomizingProduct(null)}
@@ -857,6 +1147,22 @@ function HomePage() {
                 <X />
               </button>
             </div>
+            <div className="product-detail-layout">
+              <div className="product-detail-media">
+                <img src={customizingProduct.image} alt={customizingProduct.name} />
+                {customizingProduct.tag && (
+                  <span className="product-tag">{customizingProduct.tag}</span>
+                )}
+              </div>
+              <div className="product-detail-content">
+                <div className="product-detail-heading">
+                  <span>{customizingProduct.category}</span>
+                  <h3>{customizingProduct.name}</h3>
+                  <p>{customizingProduct.description || "Um dos sabores do cardápio Soberano."}</p>
+                  <strong>{money(customizingProduct.price)}</strong>
+                </div>
+                {customizingProduct.customizations.length > 0 && (
+                  <div className="product-detail-options">
             {customizingProduct.customizations.map((group) => (
               <section className="addon-group" key={group.id}>
                 <div className="addon-list-title">
@@ -879,16 +1185,26 @@ function HomePage() {
                           className={active ? "addon-option active" : "addon-option"}
                           onClick={() => toggleAddon(option, group.max)}
                         >
-                          <span className="addon-check">{active && <Check size={12} />}</span>
+                                  <span className="addon-check">
+                                    {active && <Check size={12} />}
+                                  </span>
                           <span className="addon-name">{option.name}</span>
-                          <strong>{option.price > 0 ? money(option.price) : "Incluso"}</strong>
+                                  <strong>
+                                    {option.price > 0 ? money(option.price) : "Incluso"}
+                                  </strong>
                         </button>
                       );
                     })}
                 </div>
               </section>
             ))}
-            {customizationError && <p className="min-order-warning">{customizationError}</p>}
+                    {customizationError && (
+                      <p className="min-order-warning">{customizationError}</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
             <div className="addon-modal-footer">
               <div>
                 <span>Total do item</span>
@@ -907,19 +1223,31 @@ function HomePage() {
       )}
 
       {cartOpen && (
-        <div className="drawer-backdrop" onClick={() => setCartOpen(false)}>
-          <aside className="cart-drawer" onClick={(event) => event.stopPropagation()}>
-            <div className="drawer-header">
+        <div className="drawer-backdrop" onClick={closeCart}>
+          <aside
+            ref={cartDialogRef}
+            className={`cart-drawer soberano-checkout${checkoutStep === "details" && cart.length > 0 ? " is-expanded" : ""}${mobileSummaryOpen ? " summary-open" : ""}`}
+            role="dialog"
+            aria-modal={customizingProduct ? undefined : true}
+            inert={Boolean(customizingProduct)}
+            aria-label="Sacola e finalização do pedido"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="drawer-header checkout-header">
               <div>
-                <span>SEU PEDIDO</span>
-                <h2>
-                  NA SACOLA <b>({count})</b>
+                <span>
+                  SEU PEDIDO ·{" "}
+                  {checkoutStep === "details" && cart.length > 0 ? "ETAPA 2 DE 2" : "ETAPA 1 DE 2"}
+                </span>
+                <h2 ref={cartHeadingRef} tabIndex={-1}>
+                  Minha sacola <b>({count})</b>
                 </h2>
               </div>
               <button
+                type="button"
                 className="close-drawer"
-                onClick={() => setCartOpen(false)}
-                aria-label="Fechar"
+                onClick={closeCart}
+                aria-label="Fechar sacola"
               >
                 <X />
               </button>
@@ -929,24 +1257,49 @@ function HomePage() {
                 <ShoppingBag size={38} />
                 <h3>Sua sacola está vazia.</h3>
                 <p>Tem coisa boa esperando por você.</p>
-                <button className="button button-primary" onClick={() => setCartOpen(false)}>
-                  VER CARDÁPIO
+                <button type="button" className="button button-primary" onClick={closeCart}>
+                  CONTINUAR COMPRANDO
                 </button>
               </div>
             ) : (
-              <>
+              <div className="checkout-layout">
+                {checkoutStep === "details" && (
+                  <button
+                    type="button"
+                    className="checkout-mobile-summary"
+                    aria-expanded={mobileSummaryOpen}
+                    aria-controls="checkout-cart-panel"
+                    onClick={() => setMobileSummaryOpen((open) => !open)}
+                  >
+                    <span>
+                      <ShoppingBag size={18} /> {count} {count === 1 ? "item" : "itens"} ·{" "}
+                      {mobileSummaryOpen ? "Ocultar sacola" : "Editar sacola"}
+                    </span>
+                    <strong>{money(total)}</strong>
+                    <ChevronDown size={18} />
+                  </button>
+                )}
+                <section
+                  className="checkout-cart-panel"
+                  id="checkout-cart-panel"
+                  aria-label="Revisar produtos"
+                >
+                  <div className="checkout-cart-scroll">
+                    <h3 className="checkout-panel-title">Seus produtos</h3>
                 <div className="cart-items">
                   {cart.map((item) => (
                     <div className="cart-item" key={item.cartItemId}>
                       <img src={item.product.image} alt="" />
                       <div className="cart-item-main">
                         <strong>{item.product.name}</strong>
-                        <span>{money(getUnitPrice(item))}</span>
+                        <span>{money(getUnitPrice(item) * item.quantity)}</span>
                         {item.comboProducts?.length ? (
                           <div className="cart-item-addons">
                             <strong>COMPOSIÇÃO DO COMBO</strong>
                             {item.comboProducts.map((product) => (
-                              <div key={product.id}>{product.name} — {money(product.price)}</div>
+                              <div key={product.id}>
+                                {product.name} — {money(product.price)}
+                              </div>
                             ))}
                           </div>
                         ) : null}
@@ -958,16 +1311,26 @@ function HomePage() {
                           </div>
                         )}
                         <div className="quantity">
+                              <button
+                                type="button"
+                                className="remove-cart-item"
+                                onClick={() => removeCartItem(item.cartItemId)}
+                                aria-label={`Remover ${item.product.name}`}
+                              >
+                            <Trash2 size={16} />
+                          </button>
                           <button
                             onClick={() => changeQuantity(item.cartItemId, -1)}
-                            aria-label="Diminuir"
+                            type="button"
+                            aria-label={`Diminuir quantidade de ${item.product.name}`}
                           >
                             <Minus size={13} />
                           </button>
                           <b>{item.quantity}</b>
                           <button
                             onClick={() => changeQuantity(item.cartItemId, 1)}
-                            aria-label="Aumentar"
+                            type="button"
+                            aria-label={`Aumentar quantidade de ${item.product.name}`}
                           >
                             <Plus size={13} />
                           </button>
@@ -976,20 +1339,6 @@ function HomePage() {
                     </div>
                   ))}
                 </div>
-                {featuredProducts.some((product) => !cart.some((item) => item.product.id === product.id || item.comboProducts?.some((comboProduct) => comboProduct.id === product.id))) && (
-                  <section className="cart-suggestions" aria-label="Sugestões da casa">
-                    <strong>QUE TAL COMPLETAR SEU PEDIDO?</strong>
-                    <div>
-                      {featuredProducts.filter((product) => !cart.some((item) => item.product.id === product.id || item.comboProducts?.some((comboProduct) => comboProduct.id === product.id))).slice(0, 2).map((product) => (
-                        <article key={product.id}>
-                          <img src={product.image} alt="" loading="lazy" />
-                          <span><b>{product.name}</b><small>{money(product.price)}</small></span>
-                          <button type="button" onClick={() => addToCart(product)} aria-label={`Adicionar ${product.name}`}><Plus size={15} /></button>
-                        </article>
-                      ))}
-                    </div>
-                  </section>
-                )}
                 <label className="notes-label" htmlFor="order-notes">
                   OBSERVAÇÕES DO PEDIDO
                 </label>
@@ -997,20 +1346,124 @@ function HomePage() {
                   id="order-notes"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Ponto da carne, retirar algum ingrediente, troco, endereço..."
+                  placeholder="Ex.: retirar cebola ou incluir uma observação..."
                 />
-                {belowMinOrder && (
-                  <div className="min-order-warning">
-                    Pedido mínimo de {money(MIN_ORDER_VALUE)}. Faltam{" "}
-                    {money(MIN_ORDER_VALUE - total)}.
-                  </div>
+                {featuredProducts.some(
+                  (product) =>
+                    !cart.some(
+                      (item) =>
+                        item.product.id === product.id ||
+                            item.comboProducts?.some(
+                              (comboProduct) => comboProduct.id === product.id,
+                            ),
+                    ),
+                ) && (
+                  <section className="cart-suggestions" aria-label="Sugestões da casa">
+                    <strong>QUE TAL COMPLETAR SEU PEDIDO?</strong>
+                    <div>
+                      {featuredProducts
+                        .filter(
+                          (product) =>
+                            !cart.some(
+                              (item) =>
+                                item.product.id === product.id ||
+                                item.comboProducts?.some(
+                                  (comboProduct) => comboProduct.id === product.id,
+                                ),
+                            ),
+                        )
+                        .slice(0, 2)
+                        .map((product) => (
+                          <article key={product.id}>
+                            <img src={product.image} alt="" loading="lazy" />
+                            <span>
+                              <b>{product.name}</b>
+                              <small>{money(product.price)}</small>
+                            </span>
+                            <button
+                              type="button"
+                                  onClick={() =>
+                                    product.customizations.length
+                                      ? openCustomizer(product)
+                                      : addToCart(product)
+                                  }
+                              aria-label={`Adicionar ${product.name}`}
+                            >
+                              <Plus size={15} />
+                            </button>
+                          </article>
+                        ))}
+                    </div>
+                  </section>
                 )}
-                <div className="cart-total">
-                  <span>Total do pedido</span>
-                  <strong>{money(total)}</strong>
-                </div>
+                  </div>
+                  <div className="checkout-footer checkout-cart-footer">
+                    {belowMinOrder && (
+                      <p className="min-order-warning" role="status">
+                        Pedido mínimo de {money(MIN_ORDER_VALUE)}. Faltam{" "}
+                        {money(MIN_ORDER_VALUE - total)}.
+                      </p>
+                    )}
+                    <div className="cart-total">
+                      <span>Subtotal dos produtos</span>
+                      <strong>{money(total)}</strong>
+                    </div>
+                    <p className="checkout-note">
+                      Taxa de entrega, se houver, será confirmada pela equipe.
+                    </p>
+                    {checkoutStep === "cart" ? (
+                      <button
+                        type="button"
+                        className="button button-primary checkout-button"
+                        disabled={belowMinOrder}
+                        onClick={() => {
+                          setCheckoutStep("details");
+                          setMobileSummaryOpen(false);
+                          setCheckoutError("");
+                        }}
+                      >
+                        CONTINUAR <ArrowRight size={18} />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="checkout-secondary"
+                        onClick={() => {
+                          setCheckoutStep("cart");
+                          setMobileSummaryOpen(false);
+                          setCheckoutError("");
+                        }}
+                      >
+                        <ArrowLeft size={16} /> Voltar à revisão
+                      </button>
+                    )}
+                    <button type="button" className="checkout-secondary" onClick={closeCart}>
+                      Continuar comprando
+                    </button>
+                  </div>
+                </section>
+                {checkoutStep === "details" && (
+                  <section
+                    className="checkout-details-panel"
+                    aria-labelledby="checkout-details-heading"
+                  >
+                    <div className="checkout-details-scroll">
+                      <button
+                        type="button"
+                        className="checkout-secondary checkout-back"
+                        onClick={() => {
+                          setCheckoutStep("cart");
+                          setMobileSummaryOpen(false);
+                          setCheckoutError("");
+                        }}
+                      >
+                        <ArrowLeft size={16} /> Voltar à sacola
+                      </button>
+                      <h2 id="checkout-details-heading" ref={checkoutHeadingRef} tabIndex={-1}>
+                        Finalizar pedido
+                      </h2>
                 <div className="checkout-fields">
-                  <h3>FINALIZAR PEDIDO</h3>
+                  <h3>Seus dados</h3>
                   <label>
                     Seu nome
                     <input
@@ -1026,6 +1479,7 @@ function HomePage() {
                       value={customerPhone}
                       onChange={(event) => setCustomerPhone(event.target.value)}
                       placeholder="(11) 99999-9999"
+                      type="tel"
                       inputMode="tel"
                       autoComplete="tel"
                     />
@@ -1036,6 +1490,7 @@ function HomePage() {
                       <button
                         type="button"
                         className={fulfillment === "delivery" ? "choice active" : "choice"}
+                        aria-pressed={fulfillment === "delivery"}
                         onClick={() => setFulfillment("delivery")}
                       >
                         Entrega
@@ -1043,6 +1498,7 @@ function HomePage() {
                       <button
                         type="button"
                         className={fulfillment === "pickup" ? "choice active" : "choice"}
+                        aria-pressed={fulfillment === "pickup"}
                         onClick={() => setFulfillment("pickup")}
                       >
                         Retirada
@@ -1112,23 +1568,38 @@ function HomePage() {
                       />
                     </label>
                   )}
-                  {checkoutError && (
-                    <p className="checkout-error" role="alert">
-                      {checkoutError}
-                    </p>
-                  )}
                 </div>
-                <button
-                  type="button"
-                  className="button button-primary checkout-button"
-                  onClick={sendOrder}
-                >
-                  ENVIAR PELO WHATSAPP <ArrowRight size={17} />
-                </button>
-                <p className="checkout-note">
-                  A equipe confirmará os itens, valores, entrega e taxas pelo WhatsApp.
-                </p>
-              </>
+                    </div>
+                    <div className="checkout-footer checkout-submit-footer">
+                      <div className="cart-total">
+                        <span>Subtotal dos produtos</span>
+                        <strong>{money(total)}</strong>
+                      </div>
+                      {belowMinOrder && (
+                        <p className="min-order-warning" role="status">
+                          Faltam {money(MIN_ORDER_VALUE - total)} para o pedido mínimo.
+                        </p>
+                      )}
+                      {checkoutError && (
+                        <p className="checkout-error" role="alert">
+                          {checkoutError}
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        className="button checkout-button checkout-whatsapp"
+                        onClick={sendOrder}
+                        disabled={belowMinOrder}
+                      >
+                        ENVIAR PELO WHATSAPP <ArrowRight size={17} />
+                      </button>
+                      <p className="checkout-note">
+                        A equipe confirmará os itens, valores, entrega e taxas pelo WhatsApp.
+                      </p>
+                    </div>
+                  </section>
+                )}
+              </div>
             )}
           </aside>
         </div>

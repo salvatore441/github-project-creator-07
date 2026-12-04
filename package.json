@@ -4,14 +4,15 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
-    "dev": "vite dev",
-    "build": "vite build",
-    "build:dev": "vite build --mode development",
+    "dev": "bun run prepare:menu && vite dev",
+    "build": "bun run prepare:menu && vite build",
+    "build:dev": "bun run prepare:menu && vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepare:menu": "bun scripts/prepare-menu.ts"
   },
   "overrides": {
     "rolldown": "1.2.1",
