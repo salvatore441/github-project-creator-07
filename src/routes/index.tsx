@@ -51,12 +51,22 @@ export const Route = createFileRoute("/")({
 const money = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const whatsapp = "5511974236649";
+const normalizeSearch = (value: string) =>
+  value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").trim();
+const matchesSearch = (product: Product, query: string) => {
+  const text = normalizeSearch([product.name, product.description, product.category].join(" "));
+  return normalizeSearch(query).split(/\s+/).every((word) => text.includes(word));
+};
 const comboMainCategoryPattern =
   /soberano burguer|soberano frango|soberano especiais|burguer\/ frango duplos|hot dogs e porções/i;
 
 function HomePage() {
   const [category, setCategory] = useState("Todos");
   const [search, setSearch] = useState("");
+  const [hungerPreference, setHungerPreference] = useState("todos");
+  const [hungerSize, setHungerSize] = useState("todos");
+  const [hungerIngredient, setHungerIngredient] = useState("");
+  const [hungerBudget, setHungerBudget] = useState("todos");
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [menuLoading, setMenuLoading] = useState(true);
@@ -183,10 +193,12 @@ function HomePage() {
   }, [cart, cartHydrated]);
 
   useEffect(() => {
-    if (featuredPaused) return;
-    const timer = window.setInterval(() => scrollFeatured(1), 4200);
+    if (featuredPaused || cartOpen || customizingProduct || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) scrollFeatured(1);
+    }, 4200);
     return () => window.clearInterval(timer);
-  }, [featuredPaused, products.length]);
+  }, [featuredPaused, products.length, cartOpen, customizingProduct]);
 
   useEffect(() => {
     let active = true;
@@ -216,16 +228,9 @@ function HomePage() {
   }, []);
 
   const visibleProducts = useMemo(() => {
-    const term = search.trim().toLowerCase();
     return products.filter((product) => {
-      const matchesCategory = category === "Todos" ? true : product.category === category;
-      if (!matchesCategory) return false;
-      if (!term) return true;
-      return (
-        product.name.toLowerCase().includes(term) ||
-        product.description.toLowerCase().includes(term) ||
-        product.category.toLowerCase().includes(term)
-      );
+      const matchesCategory = category === "Todos" || product.category === category;
+      return matchesCategory && matchesSearch(product, search);
     });
   }, [category, search, products]);
 
@@ -263,6 +268,48 @@ function HomePage() {
     comboDrinks.find((product) => product.id === comboDrinkId),
   ].filter((product): product is Product => Boolean(product));
   const comboTotal = selectedComboProducts.reduce((sum, product) => sum + product.price, 0);
+  const searchSuggestions = search.trim()
+    ? availableProducts.filter((product) => matchesSearch(product, search)).sort((a, b) =>
+        Number(normalizeSearch(b.name).includes(normalizeSearch(search))) -
+        Number(normalizeSearch(a.name).includes(normalizeSearch(search))),
+      ).slice(0, 5)
+    : [];
+  const recommendations = [...comboMains, ...availableProducts.filter((product) =>
+    /past[eé]is|salgados/i.test(product.category),
+  )].filter((product) => {
+    const text = normalizeSearch(product.name);
+    const cat = normalizeSearch(product.category);
+    const typeMatches = hungerPreference === "todos" ||
+      (hungerPreference === "burguer" && /burguer|especiais/.test(cat) && !/frango/.test(text)) ||
+      (hungerPreference === "frango" && /frango/.test(text + " " + cat)) ||
+      (hungerPreference === "dog" && /hot dogs/.test(cat)) ||
+      (hungerPreference === "pastel" && /pasteis|salgados/.test(cat));
+    const big = /duplo|super|dogao|top|triplo/.test(text);
+    return typeMatches && (hungerSize === "todos" || (hungerSize === "grande" ? big : !big)) &&
+      matchesSearch(product, hungerIngredient) &&
+      (hungerBudget === "todos" || product.price <= Number(hungerBudget));
+  }).sort((a, b) => hungerSize === "grande" ? b.price - a.price : a.price - b.price).slice(0, 4);
+  const cartProducts = cart.flatMap((item) => item.comboProducts ?? [item.product]);
+  const cartProductIds = new Set(cartProducts.map((product) => product.id));
+  const hasMain = cartProducts.some((product) => comboMains.some((main) => main.id === product.id));
+  const hasSide = cartProducts.some((product) => comboSides.some((side) => side.id === product.id));
+  const hasDrink = cartProducts.some((product) => comboDrinks.some((drink) => drink.id === product.id));
+  const suggestedProducts = (cart.length ? [
+    ...(!hasMain ? comboMains.slice(0, 3) : []),
+    ...(!hasSide ? comboSides.slice(0, 3) : []),
+    ...(!hasDrink ? comboDrinks.slice(0, 3) : []),
+    ...featuredProducts,
+  ] : []).filter((product, index, all) =>
+    !cartProductIds.has(product.id) && all.findIndex((entry) => entry.id === product.id) === index,
+  );
+  const cartSuggestions = cart.length ? [
+    ...(!hasMain ? suggestedProducts.filter((product) => comboMains.some((main) => main.id === product.id)).slice(0, 1) : []),
+    ...(!hasSide ? suggestedProducts.filter((product) => comboSides.some((side) => side.id === product.id)).slice(0, 1) : []),
+    ...(!hasDrink ? suggestedProducts.filter((product) => comboDrinks.some((drink) => drink.id === product.id)).slice(0, 1) : []),
+  ] : [];
+  if (cart.length && cartSuggestions.length < 2) {
+    cartSuggestions.push(...suggestedProducts.filter((product) => !cartSuggestions.some((item) => item.id === product.id)).slice(0, 2 - cartSuggestions.length));
+  }
   const heroProduct =
     products.find((product) => /top soberano especial$/i.test(product.name)) ?? featuredProducts[0];
 
@@ -608,6 +655,8 @@ function HomePage() {
           <img
             src={heroProduct?.image ?? "/exportacao_cardapio/imagens/top-soberano-especial.jpg"}
             alt={heroProduct?.name ?? "Top Soberano Especial"}
+            fetchPriority="high"
+            decoding="async"
           />
           <div className="hero-stamp">
             <Crown size={22} />
@@ -620,6 +669,12 @@ function HomePage() {
         </div>
       </section>
 
+      <section className="store-info-bar" aria-label="Informações de atendimento">
+        <div><Clock3 size={20} /><span><strong>ATENDIMENTO</strong><small>Consulte horários e disponibilidade com a equipe.</small></span></div>
+        <div><MapPin size={20} /><span><strong>MOGI DAS CRUZES</strong><small>Regiões, taxa e prazo de entrega sob confirmação.</small></span></div>
+        <div><ShoppingBag size={20} /><span><strong>ENTREGA OU RETIRADA</strong><small>Pedido mínimo {money(MIN_ORDER_VALUE)}.</small></span></div>
+        <a href="#contato">INFORMAÇÕES DE CONTATO <ArrowRight size={15} /></a>
+      </section>
       <section className="ticker" aria-label="Soberano Sandwiches">
         <div className="ticker-track">
           <span>
@@ -743,6 +798,40 @@ function HomePage() {
           </div>
         </div>
       </section>
+      <section className="hunger-section section-wrap" id="sua-fome">
+        <div className="section-heading">
+          <div><div className="eyebrow"><span /> ENCONTRE SEU FAVORITO</div><h2>QUAL COMBINA <em>COM SUA FOME?</em></h2></div>
+          <p>Escolha suas preferências e descubra opções do cardápio que combinam com você.</p>
+        </div>
+        <div className="hunger-filters">
+          <label>Preferência
+            <select value={hungerPreference} onChange={(event) => setHungerPreference(event.target.value)}>
+              <option value="todos">Qualquer sabor</option><option value="burguer">Hambúrguer</option><option value="frango">Frango</option><option value="dog">Hot dog</option><option value="pastel">Pastéis e salgados</option>
+            </select>
+          </label>
+          <label>Minha fome
+            <select value={hungerSize} onChange={(event) => setHungerSize(event.target.value)}>
+              <option value="todos">Qualquer opção</option><option value="normal">Um lanche simples</option><option value="grande">Quero um especial ou duplo</option>
+            </select>
+          </label>
+          <label>Ingrediente
+            <input value={hungerIngredient} onChange={(event) => setHungerIngredient(event.target.value)} placeholder="Ex.: bacon, queijo..." />
+          </label>
+          <label>Até quanto?
+            <select value={hungerBudget} onChange={(event) => setHungerBudget(event.target.value)}>
+              <option value="todos">Sem limite</option><option value="20">R$ 20</option><option value="30">R$ 30</option><option value="40">R$ 40</option><option value="50">R$ 50</option>
+            </select>
+          </label>
+        </div>
+        <div className="hunger-results" aria-live="polite">
+          {menuLoading ? <p>Carregando sugestões...</p> : menuError ? <p>Cardápio temporariamente indisponível.</p> : recommendations.length ? recommendations.map((product) => (
+            <button type="button" key={product.id} className="hunger-product" onClick={() => openCustomizer(product)}>
+              <img src={product.image} alt="" loading="lazy" decoding="async" />
+              <span><strong>{product.name}</strong><b>{money(product.price)}</b><small>Ver detalhes</small></span>
+            </button>
+          )) : <p>Nenhum lanche combina com todos os filtros. Experimente alterar suas preferências.</p>}
+        </div>
+      </section>
       <section className="combo-section section-wrap" id="monte-seu-combo">
         <div className="section-heading">
           <div>
@@ -834,6 +923,18 @@ function HomePage() {
               ))}
             </div>
           </div>
+          <div className="combo-preview" aria-label="Composição do combo">
+            {[
+              { label: "Lanche", product: comboMains.find((product) => product.id === comboMainId) },
+              { label: "Acompanhamento", product: comboSides.find((product) => product.id === comboSideId) },
+              { label: "Bebida", product: comboDrinks.find((product) => product.id === comboDrinkId) },
+            ].map(({ label, product }) => (
+              <div key={label}>
+                {product ? <img src={product.image} alt="" loading="lazy" decoding="async" /> : <span className="combo-preview-empty"><Plus size={24} /></span>}
+                <span><small>{label}</small><strong>{product?.name ?? "Escolha uma opção"}</strong>{product && <b>{money(product.price)}</b>}</span>
+              </div>
+            ))}
+          </div>
           <div className="combo-summary">
             <div>
               <span>{selectedComboProducts.length} de 3 itens escolhidos</span>
@@ -894,17 +995,29 @@ function HomePage() {
           </span>
         </div>
 
-        <div className="category-bar">
+        {search.trim() && searchSuggestions.length > 0 && (
+          <div className="instant-suggestions" aria-label="Sugestões de busca">
+            <strong>SUGESTÕES NO CARDÁPIO COMPLETO</strong>
+            {searchSuggestions.map((product) => (
+              <button type="button" key={product.id} onClick={() => openCustomizer(product)}>
+                <img src={product.image} alt="" loading="lazy" decoding="async" />
+                <span>{product.name}<small>{product.category}</small></span><b>{money(product.price)}</b><ChevronRight size={16} />
+              </button>
+            ))}
+          </div>
+        )}
+        <nav className="category-bar" aria-label="Categorias do cardápio">
           {["Todos", ...categories].map((item) => (
             <button
               key={item}
               onClick={() => setCategory(item)}
+              aria-pressed={category === item}
               className={category === item ? "category active" : "category"}
             >
               {item}
             </button>
           ))}
-        </div>
+        </nav>
 
         {menuLoading ? (
           <div className="menu-empty">
@@ -1080,6 +1193,12 @@ function HomePage() {
           >
             PEDIR PELO WHATSAPP <ArrowRight size={17} />
           </a>
+          <div className="contact-details">
+            <p><strong>Atendimento:</strong> consulte a equipe para confirmar horários, disponibilidade e tempo de preparo.</p>
+            <p><strong>Entrega e retirada:</strong> confirme seu bairro, taxa e prazo pelo WhatsApp. A taxa não está incluída no subtotal.</p>
+            <p><strong>Pagamento:</strong> Pix, dinheiro ou cartão, sujeitos à confirmação da equipe.</p>
+            <a href="https://www.instagram.com/soberano_sandwiches25/" target="_blank" rel="noreferrer"><Instagram size={16} /> Instagram da Soberano</a>
+          </div>
           <div className="contact-numbers">
             <a href="tel:+5511974314533">(11) 97431-4533</a>
             <a href="tel:+5511974236649">(11) 97423-6649</a>
@@ -1348,31 +1467,11 @@ function HomePage() {
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Ex.: retirar cebola ou incluir uma observação..."
                 />
-                {featuredProducts.some(
-                  (product) =>
-                    !cart.some(
-                      (item) =>
-                        item.product.id === product.id ||
-                            item.comboProducts?.some(
-                              (comboProduct) => comboProduct.id === product.id,
-                            ),
-                    ),
-                ) && (
+                {cartSuggestions.length > 0 && (
                   <section className="cart-suggestions" aria-label="Sugestões da casa">
                     <strong>QUE TAL COMPLETAR SEU PEDIDO?</strong>
                     <div>
-                      {featuredProducts
-                        .filter(
-                          (product) =>
-                            !cart.some(
-                              (item) =>
-                                item.product.id === product.id ||
-                                item.comboProducts?.some(
-                                  (comboProduct) => comboProduct.id === product.id,
-                                ),
-                            ),
-                        )
-                        .slice(0, 2)
+                      {cartSuggestions
                         .map((product) => (
                           <article key={product.id}>
                             <img src={product.image} alt="" loading="lazy" />
