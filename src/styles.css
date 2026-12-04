@@ -111,7 +111,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .ticker .ticker-track{display:flex;width:max-content;min-width:0;text-align:left;animation:soberano-ticker 28s linear infinite;will-change:transform}
 .ticker-track span{flex:0 0 auto;display:block;padding-right:28px}
 .ticker-track b{color:var(--yellow);padding:0 14px}
-@keyframes soberano-ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes soberano-ticker{from{transform:translateX(0)}to{transform:translateX(-16.666667%)}}
 .combo-builder{grid-template-columns:1fr;gap:24px}
 .combo-choice-group{min-width:0}
 .combo-choice-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;color:#4c463e}
@@ -145,7 +145,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
   .text-link{padding:10px 11px}
   .ticker .ticker-track{animation-duration:22s}
 }
-@media(prefers-reduced-motion:reduce){.ticker .ticker-track{animation:none;transform:none}*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){.ticker .ticker-track{animation:none;transform:none}.ticker-track span:not(:first-child){display:none}*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 
 /* Navegação por âncoras com cabeçalho fixo */
