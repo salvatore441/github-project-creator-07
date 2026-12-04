@@ -76,13 +76,13 @@ function getSocialPreview() {
   try {
     const url = new URL(configuredUrl);
     if (url.protocol !== "https:") return [];
-    const image = new URL("/exportacao_cardapio/imagens/top-soberano-especial.jpg", url).href;
+    const image = new URL("/exportacao_cardapio/imagens/super-salada-soberano.webp", url).href;
     return [
       { property: "og:url", content: url.href },
       { property: "og:image", content: image },
-      { property: "og:image:alt", content: "Top Soberano Especial" },
+      { property: "og:image:alt", content: "Super Salada Soberano" },
       { name: "twitter:image", content: image },
-      { name: "twitter:image:alt", content: "Top Soberano Especial" },
+      { name: "twitter:image:alt", content: "Super Salada Soberano" },
     ];
   } catch {
     return [];
