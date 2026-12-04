@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
+  ArrowLeft,
   ArrowRight,
+  ChevronDown,
+  Trash2,
   ArrowUpRight,
   Check,
   Clock3,
@@ -59,6 +62,19 @@ function HomePage() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartHydrated, setCartHydrated] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+  const [checkoutStep, setCheckoutStep] = useState<"cart" | "details">("cart");
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
+  const cartDialogRef = useRef<HTMLElement>(null);
+  const modalTriggerRef = useRef<HTMLElement | null>(null);
+  const checkoutHeadingRef = useRef<HTMLHeadingElement>(null);
+  const cartHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  function closeCart() {
+    setCartOpen(false);
+    setCheckoutStep("cart");
+    setMobileSummaryOpen(false);
+    setCheckoutError("");
+  }
   const [mobileMenu, setMobileMenu] = useState(false);
   const [notes, setNotes] = useState("");
   const [customizingProduct, setCustomizingProduct] = useState<Product | null>(null);
@@ -86,8 +102,14 @@ function HomePage() {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setCartOpen(false);
-        setCustomizingProduct(null);
+        if (customizingProduct) {
+          setCustomizingProduct(null);
+        } else {
+          setCartOpen(false);
+          setCheckoutStep("cart");
+          setMobileSummaryOpen(false);
+          setCheckoutError("");
+        }
       }
     };
 
@@ -97,6 +119,49 @@ function HomePage() {
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [cartOpen, customizingProduct]);
+
+  const anyDialogOpen = cartOpen || Boolean(customizingProduct);
+
+  useEffect(() => {
+    if (!anyDialogOpen) return;
+    const active = document.activeElement;
+    modalTriggerRef.current = active instanceof HTMLElement ? active : null;
+    return () => {
+      const trigger = modalTriggerRef.current;
+      if (trigger?.isConnected) trigger.focus();
+    };
+  }, [anyDialogOpen]);
+
+  useEffect(() => {
+    if (!cartOpen && !customizingProduct) return;
+    const dialog = customizingProduct
+      ? document.querySelector<HTMLElement>(".addon-modal")
+      : cartDialogRef.current;
+    if (!dialog) return;
+    if (customizingProduct) dialog.querySelector<HTMLElement>(".close-drawer")?.focus();
+    else if (checkoutStep === "details") checkoutHeadingRef.current?.focus();
+    else cartHeadingRef.current?.focus();
+
+    function trapFocus(event: KeyboardEvent) {
+      if (event.key !== "Tab" || !dialog) return;
+      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]',
+      )).filter((element) => element.getClientRects().length > 0 && !element.closest("[inert]"));
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      const active = document.activeElement;
+      if (!dialog.contains(active) || (event.shiftKey && (active === first || !focusable.includes(active as HTMLElement)))) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener("keydown", trapFocus);
+    return () => document.removeEventListener("keydown", trapFocus);
+  }, [cartOpen, customizingProduct, checkoutStep]);
 
   useEffect(() => {
     if (!cartHydrated) return;
@@ -147,6 +212,14 @@ function HomePage() {
       );
     });
   }, [category, search, products]);
+
+  useEffect(() => {
+    if (cart.length === 0 && checkoutStep === "details") {
+      setCheckoutStep("cart");
+      setMobileSummaryOpen(false);
+      setCheckoutError("");
+    }
+  }, [cart.length, checkoutStep]);
 
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
   const total = cart.reduce((sum, item) => sum + getUnitPrice(item) * item.quantity, 0);
@@ -271,6 +344,11 @@ function HomePage() {
         )
         .filter((item) => item.quantity > 0),
     );
+  }
+
+  function removeCartItem(cartItemId: string) {
+    setCart((current) => current.filter((item) => item.cartItemId !== cartItemId));
+    setCheckoutError("");
   }
 
   function sendOrder() {
@@ -988,26 +1066,22 @@ function HomePage() {
       )}
 
       {cartOpen && (
-        <div className="drawer-backdrop" onClick={() => setCartOpen(false)}>
+        <div className="drawer-backdrop" onClick={closeCart}>
           <aside
-            className="cart-drawer"
+            ref={cartDialogRef}
+            className={`cart-drawer soberano-checkout${checkoutStep === "details" && cart.length > 0 ? " is-expanded" : ""}${mobileSummaryOpen ? " summary-open" : ""}`}
             role="dialog"
-            aria-modal="true"
+            aria-modal={customizingProduct ? undefined : true}
+            inert={Boolean(customizingProduct)}
             aria-label="Sacola e finalização do pedido"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="drawer-header">
+            <div className="drawer-header checkout-header">
               <div>
-                <span>SEU PEDIDO</span>
-                <h2>
-                  NA SACOLA <b>({count})</b>
-                </h2>
+                <span>SEU PEDIDO · {checkoutStep === "details" && cart.length > 0 ? "ETAPA 2 DE 2" : "ETAPA 1 DE 2"}</span>
+                <h2 ref={cartHeadingRef} tabIndex={-1}>Minha sacola <b>({count})</b></h2>
               </div>
-              <button
-                className="close-drawer"
-                onClick={() => setCartOpen(false)}
-                aria-label="Fechar"
-              >
+              <button type="button" className="close-drawer" onClick={closeCart} aria-label="Fechar sacola">
                 <X />
               </button>
             </div>
@@ -1016,19 +1090,26 @@ function HomePage() {
                 <ShoppingBag size={38} />
                 <h3>Sua sacola está vazia.</h3>
                 <p>Tem coisa boa esperando por você.</p>
-                <button className="button button-primary" onClick={() => setCartOpen(false)}>
-                  VER CARDÁPIO
-                </button>
+                <button type="button" className="button button-primary" onClick={closeCart}>CONTINUAR COMPRANDO</button>
               </div>
             ) : (
-              <>
+              <div className="checkout-layout">
+                {checkoutStep === "details" && (
+                  <button type="button" className="checkout-mobile-summary" aria-expanded={mobileSummaryOpen} aria-controls="checkout-cart-panel" onClick={() => setMobileSummaryOpen((open) => !open)}>
+                    <span><ShoppingBag size={18} /> {count} {count === 1 ? "item" : "itens"} · {mobileSummaryOpen ? "Ocultar sacola" : "Editar sacola"}</span>
+                    <strong>{money(total)}</strong><ChevronDown size={18} />
+                  </button>
+                )}
+                <section className="checkout-cart-panel" id="checkout-cart-panel" aria-label="Revisar produtos">
+                  <div className="checkout-cart-scroll">
+                    <h3 className="checkout-panel-title">Seus produtos</h3>
                 <div className="cart-items">
                   {cart.map((item) => (
                     <div className="cart-item" key={item.cartItemId}>
                       <img src={item.product.image} alt="" />
                       <div className="cart-item-main">
                         <strong>{item.product.name}</strong>
-                        <span>{money(getUnitPrice(item))}</span>
+                        <span>{money(getUnitPrice(item) * item.quantity)}</span>
                         {item.comboProducts?.length ? (
                           <div className="cart-item-addons">
                             <strong>COMPOSIÇÃO DO COMBO</strong>
@@ -1047,16 +1128,21 @@ function HomePage() {
                           </div>
                         )}
                         <div className="quantity">
+                          <button type="button" className="remove-cart-item" onClick={() => removeCartItem(item.cartItemId)} aria-label={`Remover ${item.product.name}`}>
+                            <Trash2 size={16} />
+                          </button>
                           <button
                             onClick={() => changeQuantity(item.cartItemId, -1)}
-                            aria-label="Diminuir"
+                            type="button"
+                            aria-label={`Diminuir quantidade de ${item.product.name}`}
                           >
                             <Minus size={13} />
                           </button>
                           <b>{item.quantity}</b>
                           <button
                             onClick={() => changeQuantity(item.cartItemId, 1)}
-                            aria-label="Aumentar"
+                            type="button"
+                            aria-label={`Aumentar quantidade de ${item.product.name}`}
                           >
                             <Plus size={13} />
                           </button>
@@ -1065,6 +1151,15 @@ function HomePage() {
                     </div>
                   ))}
                 </div>
+                <label className="notes-label" htmlFor="order-notes">
+                  OBSERVAÇÕES DO PEDIDO
+                </label>
+                <textarea
+                  id="order-notes"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Ex.: retirar cebola ou incluir uma observação..."
+                />
                 {featuredProducts.some(
                   (product) =>
                     !cart.some(
@@ -1097,7 +1192,7 @@ function HomePage() {
                             </span>
                             <button
                               type="button"
-                              onClick={() => addToCart(product)}
+                              onClick={() => product.customizations.length ? openCustomizer(product) : addToCart(product)}
                               aria-label={`Adicionar ${product.name}`}
                             >
                               <Plus size={15} />
@@ -1107,27 +1202,32 @@ function HomePage() {
                     </div>
                   </section>
                 )}
-                <label className="notes-label" htmlFor="order-notes">
-                  OBSERVAÇÕES DO PEDIDO
-                </label>
-                <textarea
-                  id="order-notes"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Ponto da carne, retirar algum ingrediente, troco, endereço..."
-                />
-                {belowMinOrder && (
-                  <div className="min-order-warning">
-                    Pedido mínimo de {money(MIN_ORDER_VALUE)}. Faltam{" "}
-                    {money(MIN_ORDER_VALUE - total)}.
                   </div>
-                )}
-                <div className="cart-total">
-                  <span>Total do pedido</span>
-                  <strong>{money(total)}</strong>
-                </div>
+                  <div className="checkout-footer checkout-cart-footer">
+                    {belowMinOrder && (
+                      <p className="min-order-warning" role="status">Pedido mínimo de {money(MIN_ORDER_VALUE)}. Faltam {money(MIN_ORDER_VALUE - total)}.</p>
+                    )}
+                    <div className="cart-total"><span>Subtotal dos produtos</span><strong>{money(total)}</strong></div>
+                    <p className="checkout-note">Taxa de entrega, se houver, será confirmada pela equipe.</p>
+                    {checkoutStep === "cart" ? (
+                      <button type="button" className="button button-primary checkout-button" disabled={belowMinOrder} onClick={() => { setCheckoutStep("details"); setMobileSummaryOpen(false); setCheckoutError(""); }}>
+                        CONTINUAR <ArrowRight size={18} />
+                      </button>
+                    ) : (
+                      <button type="button" className="checkout-secondary" onClick={() => { setCheckoutStep("cart"); setMobileSummaryOpen(false); setCheckoutError(""); }}>
+                        <ArrowLeft size={16} /> Voltar à revisão
+                      </button>
+                    )}
+                    <button type="button" className="checkout-secondary" onClick={closeCart}>Continuar comprando</button>
+                  </div>
+                </section>
+                {checkoutStep === "details" && (
+                  <section className="checkout-details-panel" aria-labelledby="checkout-details-heading">
+                    <div className="checkout-details-scroll">
+                      <button type="button" className="checkout-secondary checkout-back" onClick={() => { setCheckoutStep("cart"); setMobileSummaryOpen(false); setCheckoutError(""); }}><ArrowLeft size={16} /> Voltar à sacola</button>
+                      <h2 id="checkout-details-heading" ref={checkoutHeadingRef} tabIndex={-1}>Finalizar pedido</h2>
                 <div className="checkout-fields">
-                  <h3>FINALIZAR PEDIDO</h3>
+                  <h3>Seus dados</h3>
                   <label>
                     Seu nome
                     <input
@@ -1143,6 +1243,7 @@ function HomePage() {
                       value={customerPhone}
                       onChange={(event) => setCustomerPhone(event.target.value)}
                       placeholder="(11) 99999-9999"
+                      type="tel"
                       inputMode="tel"
                       autoComplete="tel"
                     />
@@ -1153,6 +1254,7 @@ function HomePage() {
                       <button
                         type="button"
                         className={fulfillment === "delivery" ? "choice active" : "choice"}
+                        aria-pressed={fulfillment === "delivery"}
                         onClick={() => setFulfillment("delivery")}
                       >
                         Entrega
@@ -1160,6 +1262,7 @@ function HomePage() {
                       <button
                         type="button"
                         className={fulfillment === "pickup" ? "choice active" : "choice"}
+                        aria-pressed={fulfillment === "pickup"}
                         onClick={() => setFulfillment("pickup")}
                       >
                         Retirada
@@ -1229,23 +1332,20 @@ function HomePage() {
                       />
                     </label>
                   )}
-                  {checkoutError && (
-                    <p className="checkout-error" role="alert">
-                      {checkoutError}
-                    </p>
-                  )}
                 </div>
-                <button
-                  type="button"
-                  className="button button-primary checkout-button"
-                  onClick={sendOrder}
-                >
-                  ENVIAR PELO WHATSAPP <ArrowRight size={17} />
-                </button>
-                <p className="checkout-note">
-                  A equipe confirmará os itens, valores, entrega e taxas pelo WhatsApp.
-                </p>
-              </>
+                    </div>
+                    <div className="checkout-footer checkout-submit-footer">
+                      <div className="cart-total"><span>Subtotal dos produtos</span><strong>{money(total)}</strong></div>
+                      {belowMinOrder && <p className="min-order-warning" role="status">Faltam {money(MIN_ORDER_VALUE - total)} para o pedido mínimo.</p>}
+                      {checkoutError && <p className="checkout-error" role="alert">{checkoutError}</p>}
+                      <button type="button" className="button checkout-button checkout-whatsapp" onClick={sendOrder} disabled={belowMinOrder}>
+                        ENVIAR PELO WHATSAPP <ArrowRight size={17} />
+                      </button>
+                      <p className="checkout-note">A equipe confirmará os itens, valores, entrega e taxas pelo WhatsApp.</p>
+                    </div>
+                  </section>
+                )}
+              </div>
             )}
           </aside>
         </div>
