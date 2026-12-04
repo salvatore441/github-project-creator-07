@@ -69,6 +69,26 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+// Configure a URL pública HTTPS da hospedagem em VITE_PUBLIC_SITE_URL.
+function getSocialPreview() {
+  const configuredUrl: unknown = import.meta.env["VITE_PUBLIC_SITE_URL"];
+  if (typeof configuredUrl !== "string" || !configuredUrl.trim()) return [];
+  try {
+    const url = new URL(configuredUrl);
+    if (url.protocol !== "https:") return [];
+    const image = new URL("/exportacao_cardapio/imagens/top-soberano-especial.jpg", url).href;
+    return [
+      { property: "og:url", content: url.href },
+      { property: "og:image", content: image },
+      { property: "og:image:alt", content: "Top Soberano Especial" },
+      { name: "twitter:image", content: image },
+      { name: "twitter:image:alt", content: "Top Soberano Especial" },
+    ];
+  } catch {
+    return [];
+  }
+}
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
@@ -85,6 +105,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "A experiência completa em cada mordida." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:locale", content: "pt_BR" },
+      { property: "og:site_name", content: "Soberano Sandwiches" },
+      { name: "twitter:title", content: "Soberano Sandwiches — O melhor de Mogi" },
+      { name: "twitter:description", content: "Conheça o cardápio e monte seu pedido pelo WhatsApp." },
+      ...getSocialPreview(),
     ],
     links: [
       { rel: "stylesheet", href: appCss },
