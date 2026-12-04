@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Product } from "./menu";
-import { buildCartItemId, getUnitPrice, parseCurrencyInput, restoreCart } from "./order";
+import {
+  buildCartItemId,
+  formatItemObservation,
+  getUnitPrice,
+  normalizeItemObservation,
+  parseCurrencyInput,
+  restoreCart,
+} from "./order";
 
 const product = (overrides: Partial<Product> = {}): Product => ({
   id: "burger-1",
@@ -194,5 +201,41 @@ describe("order helpers", () => {
 
     expect(cart).toHaveLength(1);
     expect(getUnitPrice(cart[0]!)).toBe(57);
+  });
+});
+
+describe("item observations", () => {
+  it("keeps the existing id for blank notes and separates different preparation requests", () => {
+    expect(buildCartItemId("burger-1", [], "  ")).toBe(buildCartItemId("burger-1", []));
+    expect(buildCartItemId("burger-1", [], " sem cebola ")).toBe(
+      buildCartItemId("burger-1", [], "sem cebola"),
+    );
+    expect(buildCartItemId("burger-1", [], "sem cebola")).not.toBe(
+      buildCartItemId("burger-1", [], "sem tomate"),
+    );
+  });
+
+  it("restores distinct notes and combines only identical items", () => {
+    const current = product();
+    const saved = JSON.stringify([
+      { product: { id: current.id }, addons: [], quantity: 1, observation: "sem cebola" },
+      { product: { id: current.id }, addons: [], quantity: 1, observation: "sem tomate" },
+      { product: { id: current.id }, addons: [], quantity: 2, observation: " sem cebola " },
+      { product: { id: current.id }, addons: [], quantity: 1 },
+    ]);
+    const cart = restoreCart(saved, [current]);
+    expect(cart).toHaveLength(3);
+    expect(cart.find((item) => item.observation === "sem cebola")?.quantity).toBe(3);
+    expect(cart.find((item) => item.observation === "sem tomate")?.quantity).toBe(1);
+    expect(cart.find((item) => !item.observation)?.quantity).toBe(1);
+  });
+
+  it("limits notes and formats a single preparation instruction for WhatsApp", () => {
+    expect(normalizeItemObservation("x".repeat(400))).toHaveLength(300);
+    expect(normalizeItemObservation({})).toBe("");
+    expect(formatItemObservation(" sem cebola\n molho à parte ")).toBe(
+      "\n   Observação do item: sem cebola molho à parte",
+    );
+    expect(formatItemObservation(undefined)).toBe("");
   });
 });
