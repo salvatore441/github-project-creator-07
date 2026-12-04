@@ -504,14 +504,18 @@ function HomePage() {
 
       <section className="ticker" aria-label="Soberano Sandwiches">
         <div className="ticker-track">
-          <span>
-            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
-            EXPERIÊNCIA COMPLETA <b>✦</b>
-          </span>
-          <span aria-hidden="true">
-            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
-            EXPERIÊNCIA COMPLETA <b>✦</b>
-          </span>
+          <span>            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b></span>
+          <span aria-hidden="true">            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b></span>
+          <span aria-hidden="true">            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b></span>
+          <span aria-hidden="true">            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b></span>
+          <span aria-hidden="true">            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b></span>
+          <span aria-hidden="true">            SOBERANO SANDWICHES <b>✦</b> O MELHOR DE MOGI <b>✦</b> SABOR IRRESISTÍVEL <b>✦</b> A
+            EXPERIÊNCIA COMPLETA <b>✦</b></span>
         </div>
       </section>
 
