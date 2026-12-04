@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -193,13 +193,34 @@ function HomePage() {
     }
   }, [cart, cartHydrated]);
 
+  const scrollFeatured = useCallback((direction: -1 | 1) => {
+    const track = featuredTrackRef.current;
+    if (!track) return;
+    const cards = track.querySelectorAll<HTMLElement>(".featured-card");
+    const firstCard = cards[0];
+    if (!firstCard) return;
+    const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 0;
+    const step = firstCard.offsetWidth + gap;
+    if (step <= 0) return;
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    if (maxScroll <= 0) return;
+    const current = Math.max(0, Math.min(maxScroll, track.scrollLeft));
+    const next = direction === 1
+      ? current >= maxScroll - 1 ? 0 : Math.min(maxScroll, (Math.floor(current / step + 0.01) + 1) * step)
+      : current <= 1 ? maxScroll : Math.max(0, (Math.ceil(current / step - 0.01) - 1) * step);
+    track.scrollTo({
+      left: next,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }, []);
+
   useEffect(() => {
     if (!featuredAutoplay || featuredPaused || cartOpen || customizingProduct || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) scrollFeatured(1);
     }, 4200);
     return () => window.clearInterval(timer);
-  }, [featuredAutoplay, featuredPaused, products.length, cartOpen, customizingProduct]);
+  }, [featuredAutoplay, featuredPaused, cartOpen, customizingProduct, scrollFeatured]);
 
   useEffect(() => {
     let active = true;
@@ -371,25 +392,6 @@ function HomePage() {
     setCustomizationError("");
   }
 
-  function scrollFeatured(direction: -1 | 1) {
-    const track = featuredTrackRef.current;
-    if (!track) return;
-    const firstCard = track.querySelector<HTMLElement>(".featured-card");
-    const step = (firstCard?.offsetWidth ?? 280) + 18;
-    const visibleCards = Math.max(1, Math.floor(track.clientWidth / step));
-    const maxIndex = Math.max(0, featuredProducts.length - visibleCards);
-    const currentIndex = Math.min(maxIndex, Math.round(track.scrollLeft / step));
-    const nextIndex =
-      direction === 1
-        ? currentIndex >= maxIndex
-          ? 0
-          : currentIndex + 1
-        : currentIndex <= 0
-          ? maxIndex
-          : currentIndex - 1;
-    setFeaturedIndex(nextIndex);
-    track.scrollTo({ left: nextIndex * step, behavior: "smooth" });
-  }
 
   function toggleAddon(addon: Addon, groupMax: number) {
     setCustomizationError("");
@@ -747,8 +749,9 @@ function HomePage() {
             ref={featuredTrackRef}
             onScroll={(event) => {
               const firstCard = event.currentTarget.querySelector<HTMLElement>(".featured-card");
-              const step = (firstCard?.offsetWidth ?? 280) + 18;
-              setFeaturedIndex(Math.round(event.currentTarget.scrollLeft / step));
+              const gap = Number.parseFloat(window.getComputedStyle(event.currentTarget).columnGap) || 0;
+              const step = (firstCard?.offsetWidth ?? 280) + gap;
+              if (step > 0) setFeaturedIndex(Math.round(event.currentTarget.scrollLeft / step));
             }}
           >
           {featuredProducts.map((product) => (
@@ -777,7 +780,11 @@ function HomePage() {
                   type="button"
                     onClick={(event) => {
                       event.stopPropagation();
-                      product.customizations.length ? openCustomizer(product) : addToCart(product);
+                      if (product.customizations.length > 0) {
+                        openCustomizer(product);
+                      } else {
+                        addToCart(product);
+                      }
                     }}
                 >
                   ADICIONAR AO PEDIDO <Plus size={14} />
@@ -1066,9 +1073,11 @@ function HomePage() {
                     className="quick-add"
                     onClick={(event) => {
                       event.stopPropagation();
-                      product.customizations.length > 0
-                        ? openCustomizer(product)
-                        : addToCart(product);
+                      if (product.customizations.length > 0) {
+                        openCustomizer(product);
+                      } else {
+                        addToCart(product);
+                      }
                     }}
                     aria-label={`Adicionar ${product.name}`}
                     title={product.customizations.length > 0 ? "Personalizar" : "Adicionar rápido"}
@@ -1101,9 +1110,11 @@ function HomePage() {
                       className="add-link"
                       onClick={(event) => {
                         event.stopPropagation();
-                        product.customizations.length > 0
-                          ? openCustomizer(product)
-                          : addToCart(product);
+                        if (product.customizations.length > 0) {
+                          openCustomizer(product);
+                        } else {
+                          addToCart(product);
+                        }
                       }}
                       disabled={!product.available}
                     >
