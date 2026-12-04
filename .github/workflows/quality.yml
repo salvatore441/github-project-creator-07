@@ -6,6 +6,7 @@ on:
       - main
       - integracao-cardapio-real
       - auditoria-soberano
+      - adequacoes-prioritarias-soberano
   pull_request:
     branches:
       - main
