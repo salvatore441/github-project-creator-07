@@ -107,6 +107,7 @@ function HomePage() {
   const [changeFor, setChangeFor] = useState("");
   const [checkoutError, setCheckoutError] = useState("");
   const [featuredPaused, setFeaturedPaused] = useState(false);
+  const [featuredAutoplay, setFeaturedAutoplay] = useState(true);
   const [featuredIndex, setFeaturedIndex] = useState(0);
 
   useEffect(() => {
@@ -193,12 +194,12 @@ function HomePage() {
   }, [cart, cartHydrated]);
 
   useEffect(() => {
-    if (featuredPaused || cartOpen || customizingProduct || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!featuredAutoplay || featuredPaused || cartOpen || customizingProduct || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) scrollFeatured(1);
     }, 4200);
     return () => window.clearInterval(timer);
-  }, [featuredPaused, products.length, cartOpen, customizingProduct]);
+  }, [featuredAutoplay, featuredPaused, products.length, cartOpen, customizingProduct]);
 
   useEffect(() => {
     let active = true;
@@ -281,7 +282,7 @@ function HomePage() {
     const cat = normalizeSearch(product.category);
     const typeMatches = hungerPreference === "todos" ||
       (hungerPreference === "burguer" && /burguer|especiais/.test(cat) && !/frango/.test(text)) ||
-      (hungerPreference === "frango" && /frango/.test(text + " " + cat)) ||
+      (hungerPreference === "frango" && (/frango/.test(text) || /^soberano frango$/.test(cat))) ||
       (hungerPreference === "dog" && /hot dogs/.test(cat)) ||
       (hungerPreference === "pastel" && /pasteis|salgados/.test(cat));
     const big = /duplo|super|dogao|top|triplo/.test(text);
@@ -294,21 +295,20 @@ function HomePage() {
   const hasMain = cartProducts.some((product) => comboMains.some((main) => main.id === product.id));
   const hasSide = cartProducts.some((product) => comboSides.some((side) => side.id === product.id));
   const hasDrink = cartProducts.some((product) => comboDrinks.some((drink) => drink.id === product.id));
-  const suggestedProducts = (cart.length ? [
-    ...(!hasMain ? comboMains.slice(0, 3) : []),
-    ...(!hasSide ? comboSides.slice(0, 3) : []),
-    ...(!hasDrink ? comboDrinks.slice(0, 3) : []),
-    ...featuredProducts,
-  ] : []).filter((product, index, all) =>
-    !cartProductIds.has(product.id) && all.findIndex((entry) => entry.id === product.id) === index,
+  const missing = (items: Product[]) => items.filter((product) => !cartProductIds.has(product.id));
+  const extraProducts = availableProducts.filter((product) =>
+    normalizeSearch(product.category) === "adicionais",
   );
   const cartSuggestions = cart.length ? [
-    ...(!hasMain ? suggestedProducts.filter((product) => comboMains.some((main) => main.id === product.id)).slice(0, 1) : []),
-    ...(!hasSide ? suggestedProducts.filter((product) => comboSides.some((side) => side.id === product.id)).slice(0, 1) : []),
-    ...(!hasDrink ? suggestedProducts.filter((product) => comboDrinks.some((drink) => drink.id === product.id)).slice(0, 1) : []),
+    ...(!hasMain ? missing(comboMains).slice(0, 1) : []),
+    ...(!hasSide ? missing(comboSides).slice(0, 1) : []),
+    ...(!hasDrink ? missing(comboDrinks).slice(0, 1) : []),
   ] : [];
-  if (cart.length && cartSuggestions.length < 2) {
-    cartSuggestions.push(...suggestedProducts.filter((product) => !cartSuggestions.some((item) => item.id === product.id)).slice(0, 2 - cartSuggestions.length));
+  if (hasMain && cartSuggestions.length < 3) {
+    const extras = missing(extraProducts).filter((product) =>
+      !cartSuggestions.some((item) => item.id === product.id),
+    );
+    cartSuggestions.push(...extras.slice(0, 3 - cartSuggestions.length));
   }
   const heroProduct =
     products.find((product) => /top soberano especial$/i.test(product.name)) ?? featuredProducts[0];
@@ -573,6 +573,9 @@ function HomePage() {
           <a href="#cardapio" onClick={() => setMobileMenu(false)}>
             Cardápio
           </a>
+          <a href="#sua-fome" onClick={() => setMobileMenu(false)}>
+            Sua fome
+          </a>
           <a href="#monte-seu-combo" onClick={() => setMobileMenu(false)}>
             Monte seu combo
           </a>
@@ -790,6 +793,9 @@ function HomePage() {
             aria-label="Ver próximo destaque"
           >
             <ChevronRight size={22} />
+          </button>
+          <button type="button" className="featured-autoplay-toggle" onClick={() => setFeaturedAutoplay((current) => !current)} aria-pressed={!featuredAutoplay}>
+            {featuredAutoplay ? "Pausar rotação automática" : "Ativar rotação automática"}
           </button>
           <div className="featured-carousel-status" aria-hidden="true">
             {featuredProducts.map((product, index) => (
