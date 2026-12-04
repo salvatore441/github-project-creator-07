@@ -59,7 +59,9 @@ function resolveSavedAddons(product: Product, savedAddons: unknown): Addon[] | n
   if (!Array.isArray(savedAddons)) return null;
 
   const savedIds = savedAddons
-    .map((addon) => (isRecord(addon) && typeof addon.id === "string" ? addon.id : null))
+    .map((addon) =>
+      isRecord(addon) && typeof addon["id"] === "string" ? addon["id"] : null,
+    )
     .filter((id): id is string => id !== null);
 
   if (savedIds.length !== savedAddons.length || new Set(savedIds).size !== savedIds.length) {
@@ -97,17 +99,20 @@ export function restoreCart(serialized: string | null, products: Product[]): Car
   for (const savedItem of parsed) {
     if (!isRecord(savedItem)) continue;
 
-    const quantity = savedItem.quantity;
+    const quantity = savedItem["quantity"];
     if (!Number.isInteger(quantity) || (quantity as number) < 1 || (quantity as number) > 99) {
       continue;
     }
 
-    if (Array.isArray(savedItem.comboProducts) && savedItem.comboProducts.length > 0) {
-      if (savedItem.comboProducts.length !== 3) continue;
+    const savedComboProducts = savedItem["comboProducts"];
+    if (Array.isArray(savedComboProducts) && savedComboProducts.length > 0) {
+      if (savedComboProducts.length !== 3) continue;
 
-      const comboProducts = savedItem.comboProducts.map((savedProduct) => {
-        if (!isRecord(savedProduct) || typeof savedProduct.id !== "string") return undefined;
-        return products.find((product) => product.id === savedProduct.id && product.available);
+      const comboProducts = savedComboProducts.map((savedProduct) => {
+        if (!isRecord(savedProduct) || typeof savedProduct["id"] !== "string") return undefined;
+        return products.find(
+          (product) => product.id === savedProduct["id"] && product.available,
+        );
       });
 
       if (comboProducts.some((product) => !product)) continue;
@@ -138,15 +143,16 @@ export function restoreCart(serialized: string | null, products: Product[]): Car
       continue;
     }
 
-    if (!isRecord(savedItem.product) || typeof savedItem.product.id !== "string") continue;
+    const savedProduct = savedItem["product"];
+    if (!isRecord(savedProduct) || typeof savedProduct["id"] !== "string") continue;
 
-    const savedProductId = savedItem.product.id;
+    const savedProductId = savedProduct["id"];
     const product = products.find(
       (candidate) => candidate.id === savedProductId && candidate.available,
     );
     if (!product) continue;
 
-    const addons = resolveSavedAddons(product, savedItem.addons);
+    const addons = resolveSavedAddons(product, savedItem["addons"]);
     if (!addons) continue;
 
     restored.push({
